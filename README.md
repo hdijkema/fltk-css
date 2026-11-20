@@ -1,2 +1,176 @@
 # fltk-css
-CSS styling for fltk library
+
+A small C++17 CSS styling library for **FLTK 1.4**. Keep FLTK's widget tree,
+callbacks, text editing and keyboard handling; give the widgets a visual style
+from a stylesheet. No Qt dependency.
+
+The first release includes styled windows, groups, labels, buttons and text
+inputs, plus a theme studio with editable dark and light themes.
+
+## Build
+
+Requires CMake 3.21+, Git and a C++17 compiler. An installed FLTK 1.4 package is
+used when available. Otherwise CMake downloads the pinned FLTK 1.4.5 source.
+The first configure needs an internet connection.
+
+```sh
+cmake -S . -B build/dev
+cmake --build build/dev --config Debug --parallel
+ctest --test-dir build/dev -C Debug --output-on-failure
+```
+
+On Windows run these in a Visual Studio Developer terminal. The gallery is
+`build/dev/Debug/fltk-css-gallery.exe` with Visual Studio, or
+`build/dev/fltk-css-gallery` with a single-configuration generator.
+The DLLs and editable `themes` folder are copied beside the executable.
+
+On Debian/Ubuntu, for an X11 build, install the build tools and development
+libraries first:
+
+```sh
+sudo apt install build-essential cmake git libx11-dev libxft-dev libxinerama-dev libxcursor-dev libxfixes-dev libxrender-dev
+cmake -S . -B build/dev -DCMAKE_BUILD_TYPE=Debug -DFLTK_BACKEND_WAYLAND=OFF
+```
+
+On macOS use the Xcode command line tools and CMake. The gallery is built as an
+application bundle. The source supports Windows, Linux and macOS; local runtime
+verification has been performed on Windows. CI is provided for all three.
+
+Useful options:
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `BUILD_SHARED_LIBS` | `ON` | Build a DLL/shared library; use `OFF` for static linking |
+| `FLTK_CSS_FETCH_FLTK` | `ON` | Fetch FLTK when an installed package is unavailable |
+| `FLTK_DIR` | — | Directory containing an installed `FLTKConfig.cmake` |
+| `FLTK_CSS_BUILD_EXAMPLE` | `ON` | Build the theme studio |
+| `BUILD_TESTING` | `ON` | Build the CSS contract tests |
+
+A shared fltk-css links **`fltk::fltk-shared`** so the application and library
+share FLTK's focus, font and event state. An installed FLTK must therefore have
+been built with `FLTK_BUILD_SHARED_LIBS=ON`. A static build uses `fltk::fltk`.
+Consumers should link only the fltk-css target; it supplies the FLTK dependency.
+
+## Use
+
+```cpp
+#include <fltk_css_widgets.h>
+
+int main()
+{
+    FLTK_Css css; // Must outlive every widget that uses it.
+    if (!css.parse(R"(
+        window {
+            background: #161b1a;
+            color: #eff5ed;
+            font-family: "Inter", "Segoe UI", sans-serif;
+            font-size: 14px;
+        }
+        button.primary {
+            background: #c6ee9c;
+            color: #203016;
+            font-weight: bold;
+            border: 1px solid #a3c581;
+            border-radius: 8px;
+        }
+        button.primary:hover { background: #ddf8bf; }
+        button.primary:focus { border: 2px solid white; }
+    )")) return 1;
+
+    Fl_Css_Window window(css, 100, 100, 400, 180, "CSS for FLTK");
+    auto* button = new Fl_Css_Button(css, 100, 65, 200, 46, "Hello, FLTK");
+    button->css_id("hello");
+    button->css_classes({"primary"});
+    window.end();
+    window.show();
+    return Fl::run();
+}
+```
+
+Inside a source project:
+
+```cmake
+add_subdirectory(path/to/fltk-css)
+target_link_libraries(my-app PRIVATE fltk-css::fltk-css)
+```
+
+Or install with `cmake --install build/dev --config Debug --prefix <prefix>`
+and consume with `find_package(fltk-css 0.1 CONFIG REQUIRED)`. Installation
+also installs fetched FLTK; when using an external FLTK installation, provide
+its prefix as well. Deploy runtime libraries appropriate for your platform.
+
+Use `css.load("theme.css")` for a file. Parsing is transactional: an invalid
+file leaves the previous theme intact. `css.errors()` supplies a diagnostic
+with the rule's starting line. After a successful reload, call `window.redraw()`.
+Create widgets, load styles and resolve fonts on the FLTK UI thread.
+
+Custom adapters can derive from `Fl_Css_Widget<Base>` and set a selector name
+with `css_type("choice")`. The template preserves the base widget's handling.
+Controls that paint their own shapes need a drawing adapter, as used by the
+choice, check and slider widgets in Razer Mouse Lite.
+
+## CSS subset
+
+Selectors support `*`, widget types (`window`, `group`, `label`, `button`,
+`input`), `.class`, `#id`, compound selectors, comma lists, descendants and
+direct children (`>`). Classes and IDs are case sensitive. Pseudo classes:
+`:hover`, `:focus`, `:active`, `:checked` (toggle buttons), `:disabled`,
+`:enabled`, and `:root`. Inactive widgets suppress hover/focus/active styles.
+
+The cascade uses `!important`, then ID/class/type specificity, then source
+order. Color and font properties inherit through the widget tree, including
+ordinary FLTK groups. Direct child selectors follow actual parents.
+
+| Property | Values |
+| --- | --- |
+| `background-color`, `background` | A solid color |
+| `color` | Label/text color; inherited |
+| `font-family` | Ordered list of installed family names, quoted names, `sans-serif`, `serif`, `monospace`; inherited |
+| `font-size` | 1–256 CSS pixels, or `pt` converted at 96/72; inherited |
+| `font-weight` | `normal`, `bold`, or 100–900 (600 and above select bold); inherited |
+| `font-style` | `normal`, `italic`; inherited |
+| `border` | `<width> solid <color>` or `none` |
+| `border-width` | 0–32px |
+| `border-color` | A solid color |
+| `border-radius` | 0–256px, clamped to the widget size |
+| `selection-color` | FLTK text-selection color (library extension) |
+
+Every property also accepts `inherit` and `initial`. Zero lengths can omit
+the unit. Supported colors: `#rgb`, `#rrggbb`, integer `rgb(r, g, b)`, and the
+basic named colors black, white, red, green, blue, gray/grey, silver, orange,
+purple, yellow, navy, teal, lime, aqua, fuchsia, maroon and olive.
+
+Font fallback selects the first available family **and face**. When no requested
+face is available it falls back to FLTK's standard sans serif face. Fonts must
+already be installed; there is no `@font-face` loader. Size values use FLTK
+logical drawing units and follow the toolkit's display scaling.
+
+This is a styling subset, not a browser: no CSS layout, padding/margins, alpha,
+gradients, animations, variables, nested rules or web fonts. Unsupported syntax
+and properties produce an error. Geometry and resizing remain in FLTK.
+Controls have a fixed native content inset of 10px horizontally and 7px
+vertically; labels have no inset. Use modest borders for text controls.
+Rounded backgrounds do not clip child widgets. The library reserves the
+`FL_FREE_BOXTYPE` and `FL_FREE_BOXTYPE + 1` boxtype slots.
+Use the supplied wrappers to get custom borders and live states; ordinary
+widgets are included in selector ancestry but retain their native painting.
+
+## Gallery and verification
+
+The gallery provides dark/light switching, a real text field, an enabled and
+disabled button, and CSS reloading. The Create button updates its status line.
+Tab navigation and text input are handled by FLTK.
+
+For reproducible visual inspection:
+
+```sh
+fltk-css-gallery --snapshot preview
+```
+
+This renders `preview-dark.ppm` and `preview-light.ppm` using FLTK's image
+surface, then exits. A working graphical session is required. The CTest suite
+checks parsing, cascade, inheritance, selector ancestry, states, error recovery
+and both theme files without opening a window.
+
+Licensed under LGPL 2.1; see [LICENSE](LICENSE). FLTK retains its own license
+and linking exception: see the fetched source's `COPYING` file.

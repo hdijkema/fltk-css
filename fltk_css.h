@@ -1,0 +1,57 @@
+#ifndef FLTK_CSS_H
+#define FLTK_CSS_H
+
+#include "fltk-css_global.h"
+#include <FL/Enumerations.H>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct FLTK_Css_Node
+{
+    std::string type;
+    std::string id;
+    std::vector<std::string> classes;
+    bool hovered = false;
+    bool focused = false;
+    bool pressed = false;
+    bool disabled = false;
+    bool checked = false;
+    const FLTK_Css_Node* parent = nullptr;
+};
+
+struct FLTK_Css_Style
+{
+    Fl_Color background = fl_rgb_color(245, 246, 248);
+    Fl_Color color = fl_rgb_color(30, 35, 45);
+    Fl_Color border_color = fl_rgb_color(205, 210, 220);
+    Fl_Color selection_color = fl_rgb_color(90, 100, 230);
+    std::string font_family = "sans-serif";
+    int font_size = 14;
+    bool bold = false;
+    bool italic = false;
+    int border_width = 0;
+    int border_radius = 0;
+};
+
+// A failed load keeps the previous stylesheet. Use on the FLTK UI thread.
+class FLTK_Css
+{
+public:
+    FLTK_CSS_EXPORT FLTK_Css();
+    FLTK_CSS_EXPORT ~FLTK_Css();
+    FLTK_Css(const FLTK_Css&) = delete;
+    FLTK_Css& operator=(const FLTK_Css&) = delete;
+
+    FLTK_CSS_EXPORT bool parse(const std::string& css);
+    FLTK_CSS_EXPORT bool load(const std::string& filename);
+    FLTK_CSS_EXPORT const std::vector<std::string>& errors() const;
+    FLTK_CSS_EXPORT FLTK_Css_Style style(const FLTK_Css_Node& node,
+                         const FLTK_Css_Style* parent_style = nullptr) const;
+
+private:
+    struct Data;
+    std::unique_ptr<Data> data_;
+};
+
+#endif // FLTK_CSS_H

@@ -1,0 +1,103 @@
+cmake_minimum_required(VERSION 3.21)
+project(fltk-css VERSION 0.1.0 LANGUAGES CXX)
+
+option(BUILD_SHARED_LIBS "Build fltk-css as a shared library" ON)
+option(FLTK_CSS_FETCH_FLTK "Download FLTK 1.4.5 when no installed FLTK is found" ON)
+option(FLTK_CSS_BUILD_EXAMPLE "Build the theme gallery" ON)
+include(CTest)
+
+find_package(FLTK 1.4 CONFIG QUIET)
+if(NOT FLTK_FOUND)
+    if(NOT FLTK_CSS_FETCH_FLTK)
+        message(FATAL_ERROR "FLTK 1.4 is required. Set FLTK_DIR or enable FLTK_CSS_FETCH_FLTK.")
+    endif()
+    include(FetchContent)
+    set(FLTK_BUILD_TEST OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_FLUID OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_FLTK_OPTIONS OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_GL OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_FORMS OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_HTML_DOCS OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_PDF_DOCS OFF CACHE BOOL "" FORCE)
+    set(FLTK_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS} CACHE BOOL "" FORCE)
+    FetchContent_Declare(fltk
+        GIT_REPOSITORY https://github.com/fltk/fltk.git
+        GIT_TAG 0d28470949323dedff75444d0011f0b5d38064f1)
+    FetchContent_MakeAvailable(fltk)
+endif()
+
+add_library(fltk-css fltk_css.cpp fltk_css_widgets.cpp fltk_css.h fltk_css_widgets.h fltk-css_global.h)
+add_library(fltk-css::fltk-css ALIAS fltk-css)
+target_compile_features(fltk-css PUBLIC cxx_std_17)
+target_compile_definitions(fltk-css PRIVATE FLTK_CSS_LIBRARY)
+if(NOT BUILD_SHARED_LIBS)
+    target_compile_definitions(fltk-css PUBLIC FLTK_CSS_STATIC)
+endif()
+target_include_directories(fltk-css PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:include>)
+if(BUILD_SHARED_LIBS)
+    if(NOT TARGET fltk::fltk-shared)
+        message(FATAL_ERROR "Shared fltk-css needs shared FLTK. Build FLTK with FLTK_BUILD_SHARED_LIBS=ON, or set BUILD_SHARED_LIBS=OFF.")
+    endif()
+    target_link_libraries(fltk-css PUBLIC fltk::fltk-shared)
+else()
+    target_link_libraries(fltk-css PUBLIC fltk::fltk)
+endif()
+if(MSVC)
+    target_compile_options(fltk-css PRIVATE /W4 /utf-8)
+else()
+    target_compile_options(fltk-css PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(FLTK_CSS_BUILD_EXAMPLE)
+    add_executable(fltk-css-gallery WIN32 MACOSX_BUNDLE examples/gallery.cpp)
+    target_link_libraries(fltk-css-gallery PRIVATE fltk-css)
+    if(MSVC)
+        # FLTK's shared library cannot provide the static library's WinMain shim.
+        target_link_options(fltk-css-gallery PRIVATE /ENTRY:mainCRTStartup)
+    endif()
+    add_custom_target(fltk-css-themes
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/themes" "$<TARGET_FILE_DIR:fltk-css-gallery>/themes")
+    add_dependencies(fltk-css-gallery fltk-css-themes)
+    if(WIN32 AND BUILD_SHARED_LIBS)
+        add_custom_command(TARGET fltk-css-gallery POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:fltk-css-gallery> $<TARGET_FILE_DIR:fltk-css-gallery>
+            COMMAND_EXPAND_LISTS)
+    endif()
+endif()
+
+if(BUILD_TESTING)
+    add_executable(fltk-css-tests tests/styles.cpp)
+    target_link_libraries(fltk-css-tests PRIVATE fltk-css)
+    add_test(NAME css-contracts COMMAND fltk-css-tests
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/themes/dark.css"
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/themes/light.css")
+    if(WIN32 AND BUILD_SHARED_LIBS)
+        add_custom_command(TARGET fltk-css-tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:fltk-css-tests> $<TARGET_FILE_DIR:fltk-css-tests>
+            COMMAND_EXPAND_LISTS)
+    endif()
+endif()
+
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+install(TARGETS fltk-css EXPORT fltk-css-targets
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(FILES fltk_css.h fltk_css_widgets.h fltk-css_global.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(EXPORT fltk-css-targets NAMESPACE fltk-css:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fltk-css)
+configure_package_config_file(cmake/fltk-css-config.cmake.in
+    "${CMAKE_CURRENT_BINARY_DIR}/fltk-css-config.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fltk-css)
+write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/fltk-css-config-version.cmake"
+    COMPATIBILITY SameMajorVersion)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fltk-css-config.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/fltk-css-config-version.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fltk-css)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/fltk-css)

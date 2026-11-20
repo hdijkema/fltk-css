@@ -1,0 +1,45 @@
+/* Theme studio / midnight & lime. Geometry stays in FLTK. */
+window {
+    background: #111416;
+    color: #edf1e9;
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", sans-serif;
+    font-size: 14px;
+}
+label { background: inherit; }
+.rail { background: #191d20; }
+.brand { font-size: 26px; font-weight: 700; }
+.micro { font-size: 9px; color: #7e8c85; }
+.eyebrow { font-size: 10px; font-weight: bold; color: #91a095; }
+.nav { font-size: 14px; border-radius: 8px; }
+.selected { background: #2c3829; color: #c6ee9c; font-weight: bold; }
+.nav-detail { color: #9ba79f; font-size: 13px; }
+.rail-copy { color: #c2ccc5; font-size: 13px; }
+.headline { font-size: 36px; font-weight: bold; }
+.subtitle { color: #9ca9a1; font-size: 15px; }
+.card { background: #1c2224; border: 1px solid #303a37; border-radius: 14px; }
+.specimen { background: #222d25; border-color: #3b503b; }
+.specimen .eyebrow { color: #afc6a2; }
+.display { font-size: 40px; font-weight: 700; color: #d3f4ad; }
+.muted { color: #9daaa2; }
+.code { font-family: "Cascadia Code", "Consolas", monospace; font-size: 12px; }
+.code-sample { font-size: 18px; color: #c6ee9c; }
+.serif { font-family: "Georgia", serif; font-size: 22px; }
+.italic { font-size: 20px; font-style: italic; color: #bfcfc0; }
+.small { font-size: 11px; }
+button { background: #2a3332; color: #e4ece6; border: 1px solid #45514b; border-radius: 8px; font-size: 12px; font-weight: 600; }
+button:hover { background: #35433b; border-color: #8caa78; }
+button:active { background: #1e2923; border-color: #c6ee9c; }
+button:focus { border: 2px solid #d4f5af; }
+button.primary { background: #c6ee9c; color: #1b2b15; border-color: #c6ee9c; }
+button.primary:hover { background: #d9f7b9; border-color: #d9f7b9; }
+button.primary:active { background: #a5d279; border-color: #a5d279; }
+button.primary:focus { border: 2px solid #ffffff; }
+button:disabled { background: #252b2b; color: #718077; border-color: #333e37; }
+.theme-toggle { background: #191f1e; color: #9daaa2; border-color: #303b35; font-size: 11px; }
+.theme-toggle:checked { background: #35472d; color: #d3f4ad; border-color: #799563; }
+.text-field { background: #141a1b; color: #d2ddd5; border: 1px solid #435047; border-radius: 7px; font-size: 13px; selection-color: #6d8c52; }
+.text-field:hover { border-color: #819875; }
+.text-field:focus { border: 2px solid #b4db8d; }
+.note { background: #1b2420; border: 1px solid #34473a; border-radius: 10px; }
+.note-title { color: #c6ee9c; font-size: 13px; font-weight: bold; }
+.quiet { background: #111416; color: #bdcdbb; border-color: #3b4a3d; font-size: 11px; }

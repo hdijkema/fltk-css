@@ -1,0 +1,135 @@
+#include "fltk_css_widgets.h"
+#include <FL/fl_draw.H>
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <sstream>
+
+namespace {
+thread_local const FLTK_Css_Style* painting = nullptr;
+
+void paint_box(int x, int y, int w, int h, Fl_Color fallback)
+{
+    if (w <= 0 || h <= 0) return;
+    if (!painting) { fl_color(fallback); fl_rectf(x, y, w, h); return; }
+    const auto& s = *painting;
+    const int radius = std::min({s.border_radius, w / 2, h / 2});
+    const int border = std::min({s.border_width, w / 2, h / 2});
+    fl_color(border ? s.border_color : s.background);
+    if (radius) fl_rounded_rectf(x, y, w, h, radius);
+    else fl_rectf(x, y, w, h);
+    if (border && w > 2 * border && h > 2 * border) {
+        fl_color(s.background);
+        const int inner_radius = std::max(0, radius - border);
+        if (inner_radius) fl_rounded_rectf(x + border, y + border, w - 2 * border, h - 2 * border, inner_radius);
+        else fl_rectf(x + border, y + border, w - 2 * border, h - 2 * border);
+    }
+}
+
+std::string normalized(std::string text)
+{
+    std::string out;
+    for (unsigned char c : text)
+        if (!std::isspace(c) && c != '\'' && c != '"') out += static_cast<char>(std::tolower(c));
+    return out;
+}
+
+Fl_Font font(const FLTK_Css_Style& style)
+{
+    const std::string key = style.font_family + (style.bold ? ":bold" : ":normal") + (style.italic ? ":italic" : "");
+    static std::map<std::string, Fl_Font> cache;
+    const auto known = cache.find(key);
+    if (known != cache.end()) return known->second;
+    static const int count = Fl::set_fonts("*");
+    const int attributes = (style.bold ? FL_BOLD : 0) | (style.italic ? FL_ITALIC : 0);
+    std::istringstream names(style.font_family);
+    std::string name;
+    Fl_Font chosen = FL_HELVETICA + attributes;
+    while (std::getline(names, name, ',')) {
+        name = normalized(name);
+        if (name == "sans-serif" || name == "serif" || name == "monospace") {
+            chosen = (name == "serif" ? FL_TIMES : name == "monospace" ? FL_COURIER : FL_HELVETICA) + attributes;
+            break;
+        }
+        bool found = false;
+        for (int i = 0; i < count; ++i) {
+            int flags = 0;
+            std::string actual = normalized(Fl::get_font_name(i, &flags));
+            // FLTK returns display names including the face style suffix.
+            if (flags & FL_ITALIC) {
+                const auto at = actual.rfind("italic");
+                if (at != std::string::npos && at + 6 == actual.size()) actual.erase(at);
+                const auto oblique = actual.rfind("oblique");
+                if (oblique != std::string::npos && oblique + 7 == actual.size()) actual.erase(oblique);
+            }
+            if (flags & FL_BOLD) {
+                const auto at = actual.rfind("bold");
+                if (at != std::string::npos && at + 4 == actual.size()) actual.erase(at);
+            }
+            if (actual == name && (flags & (FL_BOLD | FL_ITALIC)) == attributes) {
+                chosen = i;
+                found = true;
+                break;
+            }
+        }
+        if (found) break;
+    }
+    cache[key] = chosen;
+    return chosen;
+}
+}
+
+namespace fltk_css_detail {
+Fl_Boxtype box_type(bool content_inset)
+{
+    static const bool initialized = [] {
+        Fl::set_boxtype(FL_FREE_BOXTYPE, paint_box, 10, 7, 20, 14);
+        Fl::set_boxtype(static_cast<Fl_Boxtype>(FL_FREE_BOXTYPE + 1), paint_box, 0, 0, 0, 0);
+        return true;
+    }();
+    (void)initialized;
+    return static_cast<Fl_Boxtype>(FL_FREE_BOXTYPE + (content_inset ? 0 : 1));
+}
+
+Paint_Scope::Paint_Scope(const FLTK_Css_Style& style) : previous_(painting) { painting = &style; }
+Paint_Scope::~Paint_Scope() { painting = previous_; }
+
+void apply(Fl_Widget& widget, const FLTK_Css_Style& style)
+{
+    const auto face = font(style);
+    widget.color(style.background);
+    widget.labelcolor(style.color);
+    widget.labelfont(face);
+    widget.labelsize(style.font_size);
+    widget.selection_color(dynamic_cast<Fl_Button*>(&widget) ? style.background : style.selection_color);
+    if (auto* input = dynamic_cast<Fl_Input_*>(&widget)) {
+        input->textfont(face);
+        input->textsize(style.font_size);
+        input->textcolor(style.color);
+        input->cursor_color(style.color);
+    }
+}
+
+FLTK_Css_Style resolve(const FLTK_Css& sheet, const Fl_Widget& widget)
+{
+    std::vector<const Fl_Widget*> chain;
+    for (auto* current = &widget; current; current = current->parent()) chain.push_back(current);
+    std::reverse(chain.begin(), chain.end());
+    // Keep all actual FLTK ancestors, so child combinators never jump a group.
+    std::vector<FLTK_Css_Node> nodes;
+    nodes.reserve(chain.size());
+    FLTK_Css_Style inherited;
+    for (const auto* current : chain) {
+        if (const auto* info = dynamic_cast<const FLTK_Css_Widget_Info*>(current)) nodes.push_back(info->css_node());
+        else {
+            FLTK_Css_Node node;
+            node.type = current->as_window() ? "window" : current->as_group() ? "group" : "widget";
+            node.disabled = !current->active_r();
+            nodes.push_back(std::move(node));
+        }
+        nodes.back().parent = nodes.size() > 1 ? &nodes[nodes.size() - 2] : nullptr;
+        inherited = sheet.style(nodes.back(), &inherited);
+    }
+    return inherited;
+}
+}
