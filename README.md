@@ -9,8 +9,8 @@ inputs, plus a theme studio with editable dark and light themes.
 
 ## Build
 
-Requires CMake 3.21+, Git and a C++17 compiler. An installed FLTK 1.4 package is
-used when available. Otherwise CMake downloads the pinned FLTK 1.4.5 source.
+Requires CMake 3.21+, Git and a C++17 compiler. An installed FLTK 1.4.5 or newer package is
+used when available. Otherwise CMake downloads the FLTK 1.4.5 release source.
 The first configure needs an internet connection.
 
 ```sh
@@ -174,3 +174,17 @@ and both theme files without opening a window.
 
 Licensed under LGPL 2.1; see [LICENSE](LICENSE). FLTK retains its own license
 and linking exception: see the fetched source's `COPYING` file.
+
+## Release versions
+
+The current library version is **0.1.0**, identified by tag `v0.1.0`.
+Dependencies use named, tested releases: FLTK **1.4.5** (`release-1.4.5`),
+not a development branch or a moving `latest` reference. Local source/package
+paths remain available for development. Upgrade a dependency deliberately,
+run the tests and publish a new library release when appropriate.
+
+Push the matching `v<project-version>` tag after committing the release sources.
+The workflow tests the platforms first and then creates a GitHub source release.
+For the first release, publish fltk-css before fltk-cell, which depends on its
+`v0.1.0` release. pgadmin-jr consumes those tags after publication. Release tags
+must remain immutable; do not move a published tag to different sources.

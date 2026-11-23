@@ -40,7 +40,8 @@ Fl_Font font(const FLTK_Css_Style& style)
     static std::map<std::string, Fl_Font> cache;
     const auto known = cache.find(key);
     if (known != cache.end()) return known->second;
-    static const int count = Fl::set_fonts("*");
+    // Generic FLTK families need no system font scan during application startup.
+    static int count = -1;
     const int attributes = (style.bold ? FL_BOLD : 0) | (style.italic ? FL_ITALIC : 0);
     std::istringstream names(style.font_family);
     std::string name;
@@ -52,6 +53,7 @@ Fl_Font font(const FLTK_Css_Style& style)
             break;
         }
         bool found = false;
+        if(count<0)count=Fl::set_fonts("*");
         for (int i = 0; i < count; ++i) {
             int flags = 0;
             std::string actual = normalized(Fl::get_font_name(i, &flags));

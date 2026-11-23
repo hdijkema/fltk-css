@@ -1,15 +1,18 @@
 cmake_minimum_required(VERSION 3.21)
 project(fltk-css VERSION 0.1.0 LANGUAGES CXX)
+if(APPLE)
+    enable_language(OBJCXX)
+endif()
 
 option(BUILD_SHARED_LIBS "Build fltk-css as a shared library" ON)
 option(FLTK_CSS_FETCH_FLTK "Download FLTK 1.4.5 when no installed FLTK is found" ON)
 option(FLTK_CSS_BUILD_EXAMPLE "Build the theme gallery" ON)
 include(CTest)
 
-find_package(FLTK 1.4 CONFIG QUIET)
+find_package(FLTK 1.4.5 CONFIG QUIET)
 if(NOT FLTK_FOUND)
     if(NOT FLTK_CSS_FETCH_FLTK)
-        message(FATAL_ERROR "FLTK 1.4 is required. Set FLTK_DIR or enable FLTK_CSS_FETCH_FLTK.")
+        message(FATAL_ERROR "FLTK 1.4.5 or newer is required. Set FLTK_DIR or enable FLTK_CSS_FETCH_FLTK.")
     endif()
     include(FetchContent)
     set(FLTK_BUILD_TEST OFF CACHE BOOL "" FORCE)
@@ -23,7 +26,7 @@ if(NOT FLTK_FOUND)
     set(FLTK_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS} CACHE BOOL "" FORCE)
     FetchContent_Declare(fltk
         GIT_REPOSITORY https://github.com/fltk/fltk.git
-        GIT_TAG 0d28470949323dedff75444d0011f0b5d38064f1)
+        GIT_TAG release-1.4.5 GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(fltk)
 endif()
 
