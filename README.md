@@ -2,7 +2,7 @@
 
 A small C++17 CSS styling library for **FLTK 1.4**. Keep FLTK's widget tree,
 callbacks, text editing and keyboard handling; give the widgets a visual style
-from a stylesheet. No Qt dependency.
+from a stylesheet.
 
 The first release includes styled windows, groups, labels, buttons and text
 inputs, plus a theme studio with editable dark and light themes.
