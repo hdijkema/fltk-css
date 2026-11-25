@@ -177,7 +177,7 @@ and linking exception: see the fetched source's `COPYING` file.
 
 ## Release versions
 
-The current library version is **0.1.0**, identified by tag `v0.1.0`.
+The current library version is **0.1.1**, identified by tag `v0.1.1`.
 Dependencies use named, tested releases: FLTK **1.4.5** (`release-1.4.5`),
 not a development branch or a moving `latest` reference. Local source/package
 paths remain available for development. Upgrade a dependency deliberately,
@@ -188,3 +188,25 @@ The workflow tests the platforms first and then creates a GitHub source release.
 For the first release, publish fltk-css before fltk-cell, which depends on its
 `v0.1.0` release. pgadmin-jr consumes those tags after publication. Release tags
 must remain immutable; do not move a published tag to different sources.
+
+## Ordinary FLTK controls
+
+Version 0.1.1 also applies CSS properties to existing native controls:
+
+```cpp
+stylesheet.apply(window);              // Recursively style native children
+stylesheet.apply(header, "header");   // Explicit type, one widget
+stylesheet.apply_palette();            // Shared window/input and tooltip colors
+```
+
+The native mapping covers buttons, inputs, text editors/displays, menus, trees,
+tables, tabs and scrollbars. Selectors use actual FLTK ancestry, including CSS
+widget classes and IDs. `apply(window, false)` styles just that window. Trees
+update existing items and defaults for new items; table/tree implementation
+children retain their own rendering.
+
+Native controls retain their native drawing and layout. Use CSS widgets for
+CSS-painted borders and interactive hover/active states. Applications remain
+responsible for custom cell rendering, syntax colors and application-specific
+panel types. Theme selection and preference storage are also application concerns.
+See [development notes](docs/DEVELOPMENT.md) for local native-widget checks.

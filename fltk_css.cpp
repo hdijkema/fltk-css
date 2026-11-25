@@ -119,7 +119,7 @@ void copy_property(FLTK_Css_Style& to, const FLTK_Css_Style& from, Property p)
     }
 }
 
-void apply(FLTK_Css_Style& style, const Declaration& declaration, const FLTK_Css_Style& parent)
+void apply_declaration(FLTK_Css_Style& style, const Declaration& declaration, const FLTK_Css_Style& parent)
 {
     const auto& value = declaration.value;
     const std::string normalized = lower(value);
@@ -204,7 +204,7 @@ std::vector<Declaration> declarations(const std::string& body)
         }
     }
     FLTK_Css_Style test;
-    for (const auto& d : result) apply(test, d, FLTK_Css_Style{});
+    for (const auto& d : result) apply_declaration(test, d, FLTK_Css_Style{});
     return result;
 }
 
@@ -401,6 +401,6 @@ FLTK_Css_Style FLTK_Css::style(const FLTK_Css_Node& node, const FLTK_Css_Style* 
             }
         }
     }
-    for (const auto* winner : winners) if (winner) apply(result, *winner, parent);
+    for (const auto* winner : winners) if (winner) apply_declaration(result, *winner, parent);
     return result;
 }

@@ -26,7 +26,9 @@ inline const char* type(const Fl_Double_Window*) { return "window"; }
 inline const char* type(const Fl_Group*) { return "group"; }
 inline const char* type(const Fl_Box*) { return "label"; }
 
+FLTK_CSS_EXPORT const char* native_type(const Fl_Widget&);
 FLTK_CSS_EXPORT FLTK_Css_Style resolve(const FLTK_Css&, const Fl_Widget&);
+FLTK_CSS_EXPORT FLTK_Css_Style resolve(const FLTK_Css&, const Fl_Widget&, const char* type);
 FLTK_CSS_EXPORT Fl_Boxtype box_type(bool content_inset = true);
 FLTK_CSS_EXPORT void apply(Fl_Widget&, const FLTK_Css_Style&);
 

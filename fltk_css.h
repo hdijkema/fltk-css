@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+class Fl_Widget;
 
 struct FLTK_Css_Node
 {
@@ -48,6 +49,17 @@ public:
     FLTK_CSS_EXPORT const std::vector<std::string>& errors() const;
     FLTK_CSS_EXPORT FLTK_Css_Style style(const FLTK_Css_Node& node,
                          const FLTK_Css_Style* parent_style = nullptr) const;
+
+    // Apply resolved styles to ordinary FLTK widgets on the GUI thread. Recursion
+    // follows groups, but leaves table/tree internals to their native implementation.
+    // Uses actual widget ancestry and CSS widget metadata for selector resolution.
+    FLTK_CSS_EXPORT void apply(Fl_Widget&, bool recursive = true) const;
+    // Apply one explicit selector type to one widget; no recursive child styling.
+    FLTK_CSS_EXPORT void apply(Fl_Widget&, const char* type) const;
+    // Update the shared FLTK palette and tooltip colors from two CSS node types.
+    // This affects native menus and dialogs created later. Call on the GUI thread.
+    FLTK_CSS_EXPORT void apply_palette(const char* window_type = "window",
+                                       const char* field_type = "input") const;
 
 private:
     struct Data;

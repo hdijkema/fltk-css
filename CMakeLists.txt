@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(fltk-css VERSION 0.1.0 LANGUAGES CXX)
+project(fltk-css VERSION 0.1.1 LANGUAGES CXX)
 if(APPLE)
     enable_language(OBJCXX)
 endif()
@@ -7,6 +7,7 @@ endif()
 option(BUILD_SHARED_LIBS "Build fltk-css as a shared library" ON)
 option(FLTK_CSS_FETCH_FLTK "Download FLTK 1.4.5 when no installed FLTK is found" ON)
 option(FLTK_CSS_BUILD_EXAMPLE "Build the theme gallery" ON)
+option(FLTK_CSS_NATIVE_TESTS "Build local native widget tests (requires a display)" OFF)
 include(CTest)
 
 find_package(FLTK 1.4.5 CONFIG QUIET)
@@ -79,6 +80,18 @@ if(BUILD_TESTING)
     add_test(NAME css-contracts COMMAND fltk-css-tests
         "${CMAKE_CURRENT_SOURCE_DIR}/examples/themes/dark.css"
         "${CMAKE_CURRENT_SOURCE_DIR}/examples/themes/light.css")
+    if(FLTK_CSS_NATIVE_TESTS)
+        add_executable(fltk-css-native-tests tests/native_styles.cpp)
+        target_link_libraries(fltk-css-native-tests PRIVATE fltk-css)
+        add_test(NAME css-native-contracts COMMAND fltk-css-native-tests)
+        set_tests_properties(css-native-contracts PROPERTIES TIMEOUT 30)
+        if(WIN32 AND BUILD_SHARED_LIBS)
+            add_custom_command(TARGET fltk-css-native-tests POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:fltk-css-native-tests> $<TARGET_FILE_DIR:fltk-css-native-tests>
+                COMMAND_EXPAND_LISTS)
+        endif()
+    endif()
     if(WIN32 AND BUILD_SHARED_LIBS)
         add_custom_command(TARGET fltk-css-tests POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
