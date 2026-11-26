@@ -1,0 +1,14 @@
+title: fltk-css
+url: https://hdijkema.github.io
+baseurl: /fltk-css
+repository_url: https://github.com/hdijkema/fltk-css
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-optional-front-matter
+defaults:
+  - scope:
+      path: "**/*.md"
+    values:
+      layout: documentation

@@ -1,5 +1,10 @@
 # fltk-css
 
+<img src="docs/assets/logo.svg" width="80" height="80" alt="fltk-css logo">
+
+[Homepage](https://hdijkema.github.io/fltk-css/) |
+[API reference and usage examples](docs/API.md)
+
 A small C++17 CSS styling library for **FLTK 1.4**. Keep FLTK's widget tree,
 callbacks, text editing and keyboard handling; give the widgets a visual style
 from a stylesheet.
