@@ -7,120 +7,28 @@ their native drawing and interaction; CSS widget adapters add CSS-painted
 borders and interactive states. Geometry and resizing remain FLTK operations.
 Public CSS types use the global namespace.
 
-## Headers and linking
+## How the API works
 
-Include `<fltk_css.h>` for parsing, nodes, styles and native application, or
-`<fltk_css_widgets.h>` for the widget adapters as well.
+Construct one `FLTK_Css` stylesheet before the widgets that use it. Load CSS
+with `parse()` or `load()`, then choose how the appearance reaches your widgets:
 
-```cmake
-cmake_minimum_required(VERSION 3.21)
-project(css-example LANGUAGES CXX)
-find_package(fltk-css 0.1 CONFIG REQUIRED)
-add_executable(example main.cpp)
-target_compile_features(example PRIVATE cxx_std_17)
-target_link_libraries(example PRIVATE fltk-css::fltk-css)
-```
-
-The target supplies its FLTK dependency. A shared fltk-css uses shared FLTK so
-focus, fonts and event state are shared with the application. Match the FLTK
-linkage/runtime to the library; use `BUILD_SHARED_LIBS=OFF` for a static library.
-
-## FLTK_Css_Node
-
-Declared in [fltk_css.h](../fltk_css.h).
-A node supplies selector metadata and state without owning a widget:
-
-| Public field | Default and meaning |
+| Class | Construction, use and behavior |
 | --- | --- |
-| `std::string type` | Empty selector type, such as `button` or `cell`. |
-| `std::string id` | Empty; matches `#id`. |
-| `std::vector<std::string> classes` | Empty; matches `.class` selectors. |
-| `bool hovered` | `false`; `:hover`. |
-| `bool focused` | `false`; `:focus`. |
-| `bool pressed` | `false`; `:active`. |
-| `bool disabled` | `false`; `:disabled` / `:enabled`. |
-| `bool checked` | `false`; `:checked`. |
-| `const FLTK_Css_Node* parent` | `nullptr`; borrowed selector ancestry. Keep the parent chain alive throughout resolution. |
+| `FLTK_Css` | Default-construct the stylesheet. `parse()` reads text, `load()` reads a file, and `errors()` reports a failure. A failed load retains the previous stylesheet. `style()` returns a resolved value for custom drawing. |
+| `Fl_Css_Widget<Base>` | Construct with a borrowed stylesheet and ordinary widget geometry. `css_id()`, `css_type()` and `css_classes()` supply selector metadata. `css_style()` resolves the current appearance; drawing and event handling retain the base widget's behavior. |
+| `Fl_Css_Window`, `Fl_Css_Button`, `Fl_Css_Group`, `Fl_Css_Box`, `Fl_Css_Input` | Ready-made `Fl_Css_Widget` aliases. Create them like the corresponding FLTK widgets, supplying the stylesheet first. FLTK groups own their children as usual. |
+| `FLTK_Css_Widget_Info` | Metadata interface for CSS-aware widgets. `css_node()` supplies selector identity and interaction state. |
 
-## FLTK_Css_Style
-
-A computed style is an independent value:
-
-| Public field | Default |
-| --- | --- |
-| `Fl_Color background` | `fl_rgb_color(245, 246, 248)` |
-| `Fl_Color color` | `fl_rgb_color(30, 35, 45)` |
-| `Fl_Color border_color` | `fl_rgb_color(205, 210, 220)` |
-| `Fl_Color selection_color` | `fl_rgb_color(90, 100, 230)` |
-| `std::string font_family` | `"sans-serif"` |
-| `int font_size` | `14` |
-| `bool bold`, `italic` | `false` |
-| `int border_width`, `border_radius` | `0` |
-
-## FLTK_Css
-
-Use the stylesheet, its widgets and font resolution on the GUI thread. Keep the
-stylesheet alive longer than every widget that references it.
-
-| Public declaration | Preconditions and result |
-| --- | --- |
-| `FLTK_Css()`; `~FLTK_Css()` | Create/destroy the stylesheet and owned parsed data. Copy construction and copy assignment are deleted. |
-| `bool parse(const std::string& css)` | Parse CSS text transactionally. Return `false` on invalid input and retain the previous stylesheet. |
-| `bool load(const std::string& filename)` | Read/parse a stylesheet file with the same transactional behavior. |
-| `const std::vector<std::string>& errors() const` | Borrow diagnostic strings for the last parse/load. Copy them before a subsequent operation if needed. |
-| `FLTK_Css_Style style(const FLTK_Css_Node& node, const FLTK_Css_Style* parent_style = nullptr) const` | Return the computed style. The optional parent style supplies inherited values; `node.parent` supplies selector ancestry. |
-| `void apply(Fl_Widget& widget, bool recursive = true) const` | Resolve actual widget ancestry and apply native properties. Recurse through groups by default; table/tree implementation children keep native rendering. |
-| `void apply(Fl_Widget& widget, const char* type) const` | Apply one explicit selector type to one widget, without recursively styling its children. |
-| `void apply_palette(const char* window_type = "window", const char* field_type = "input") const` | Update shared FLTK palette and tooltip colors using those selector types, affecting native menus/dialogs created later. |
-
-`apply(widget, false)` styles only that widget. Native mapping covers buttons,
-inputs, text editors/displays, menus, trees, tables, tabs and scrollbars.
-Applications still own custom cell rendering, syntax colors and custom panel
-painting. Call `apply` again when native widget properties need an updated theme.
-
-## Widget adapters
-
-Declared in [fltk_css_widgets.h](../fltk_css_widgets.h).
-
-`FLTK_Css_Widget_Info` is the metadata interface with
-`virtual ~FLTK_Css_Widget_Info() = default` and
-`virtual FLTK_Css_Node css_node() const = 0`.
-
-`template<class Base> class Fl_Css_Widget` derives from `Base` and that metadata
-interface. `Base` must provide a compatible FLTK geometry/label constructor and
-the ordinary widget drawing/event operations.
-
-| Declaration | Contract |
-| --- | --- |
-| `Fl_Css_Widget(FLTK_Css& stylesheet, int x, int y, int w, int h, const char* label = nullptr)` | Borrow the stylesheet and construct the base widget. FLTK owns child widgets normally. |
-| `void css_id(std::string id)` | Set selector ID and request redraw. |
-| `void css_type(std::string type)` | Override the selector type and request redraw. |
-| `void css_classes(std::vector<std::string> classes)` | Replace selector classes and request redraw. |
-| `FLTK_Css_Node css_node() const override` | Return metadata and current hover/focus/pressed/disabled/toggle states. Ancestry resolution uses the widget tree. |
-| `FLTK_Css_Style css_style() const` | Resolve the style through the widget's actual ancestry. |
-| `int handle(int event) override` | Update CSS interaction state and delegate native handling to `Base`. |
-| `void draw() override` (protected) | Resolve/apply the style, establish the paint scope and invoke native base drawing. |
-
-Public aliases provide these ready-made adapters:
-
-| Alias | Base and default selector |
-| --- | --- |
-| `Fl_Css_Button` | `Fl_Button`, `button` |
-| `Fl_Css_Box` | `Fl_Box`, `label` |
-| `Fl_Css_Group` | `Fl_Group`, `group` |
-| `Fl_Css_Input` | `Fl_Input`, `input` |
-| `Fl_Css_Window` | `Fl_Double_Window`, `window` |
-
-Other compatible subclasses can use `Fl_Css_Widget<Base>` and an explicit
-`css_type`. Controls that paint their own shapes can need a dedicated drawing
-adapter. `fltk_css_detail` is implementation support, not an application API.
-The `FLTK_CSS_EXPORT` declaration macro in `fltk-css_global.h` controls symbol
-visibility for static/shared builds; it has no runtime API.
+For existing native controls, call `css.apply(window)` after loading a theme.
+CSS-painted adapters resolve their appearance during drawing; call
+`window.redraw()` after a successful reload. Keep all operations on the GUI
+thread and destroy the widgets before their stylesheet.
 
 ## Complete example: a styled window and button
 
-Save as `main.cpp`. The stylesheet is constructed before the window, so it is
-destroyed after the window and its children.
+Save as `main.cpp`; see [Headers and linking](#headers-and-linking) for CMake
+integration. The stylesheet is constructed before the window, so it is destroyed
+after the window and its children.
 
 ```cpp
 #include <fltk_css_widgets.h>
@@ -158,6 +66,68 @@ int main()
     return Fl::run();
 }
 ```
+
+## Class API
+
+### FLTK_Css
+
+Use the stylesheet, its widgets and font resolution on the GUI thread. Keep the
+stylesheet alive longer than every widget that references it.
+
+| Public declaration | Preconditions and result |
+| --- | --- |
+| `FLTK_Css()`; `~FLTK_Css()` | Create/destroy the stylesheet and owned parsed data. Copy construction and copy assignment are deleted. |
+| `bool parse(const std::string& css)` | Parse CSS text transactionally. Return `false` on invalid input and retain the previous stylesheet. |
+| `bool load(const std::string& filename)` | Read/parse a stylesheet file with the same transactional behavior. |
+| `const std::vector<std::string>& errors() const` | Borrow diagnostic strings for the last parse/load. Copy them before a subsequent operation if needed. |
+| `FLTK_Css_Style style(const FLTK_Css_Node& node, const FLTK_Css_Style* parent_style = nullptr) const` | Return the computed style. The optional parent style supplies inherited values; `node.parent` supplies selector ancestry. |
+| `void apply(Fl_Widget& widget, bool recursive = true) const` | Resolve actual widget ancestry and apply native properties. Recurse through groups by default; table/tree implementation children keep native rendering. |
+| `void apply(Fl_Widget& widget, const char* type) const` | Apply one explicit selector type to one widget, without recursively styling its children. |
+| `void apply_palette(const char* window_type = "window", const char* field_type = "input") const` | Update shared FLTK palette and tooltip colors using those selector types, affecting native menus/dialogs created later. |
+
+`apply(widget, false)` styles only that widget. Native mapping covers buttons,
+inputs, text editors/displays, menus, trees, tables, tabs and scrollbars.
+Applications still own custom cell rendering, syntax colors and custom panel
+painting. Call `apply` again when native widget properties need an updated theme.
+
+### Widget adapters
+
+Declared in [fltk_css_widgets.h](../fltk_css_widgets.h).
+
+`FLTK_Css_Widget_Info` is the metadata interface with
+`virtual ~FLTK_Css_Widget_Info() = default` and
+`virtual FLTK_Css_Node css_node() const = 0`.
+
+`template<class Base> class Fl_Css_Widget` derives from `Base` and that metadata
+interface. `Base` must provide a compatible FLTK geometry/label constructor and
+the ordinary widget drawing/event operations.
+
+| Declaration | Contract |
+| --- | --- |
+| `Fl_Css_Widget(FLTK_Css& stylesheet, int x, int y, int w, int h, const char* label = nullptr)` | Borrow the stylesheet and construct the base widget. FLTK owns child widgets normally. |
+| `void css_id(std::string id)` | Set selector ID and request redraw. |
+| `void css_type(std::string type)` | Override the selector type and request redraw. |
+| `void css_classes(std::vector<std::string> classes)` | Replace selector classes and request redraw. |
+| `FLTK_Css_Node css_node() const override` | Return metadata and current hover/focus/pressed/disabled/toggle states. Ancestry resolution uses the widget tree. |
+| `FLTK_Css_Style css_style() const` | Resolve the style through the widget's actual ancestry. |
+| `int handle(int event) override` | Update CSS interaction state and delegate native handling to `Base`. |
+| `void draw() override` (protected) | Resolve/apply the style, establish the paint scope and invoke native base drawing. |
+
+Public aliases provide these ready-made adapters:
+
+| Alias | Base and default selector |
+| --- | --- |
+| `Fl_Css_Button` | `Fl_Button`, `button` |
+| `Fl_Css_Box` | `Fl_Box`, `label` |
+| `Fl_Css_Group` | `Fl_Group`, `group` |
+| `Fl_Css_Input` | `Fl_Input`, `input` |
+| `Fl_Css_Window` | `Fl_Double_Window`, `window` |
+
+Other compatible subclasses can use `Fl_Css_Widget<Base>` and an explicit
+`css_type`. Controls that paint their own shapes can need a dedicated drawing
+adapter. `fltk_css_detail` is implementation support, not an application API.
+The `FLTK_CSS_EXPORT` declaration macro in `fltk-css_global.h` controls symbol
+visibility for static/shared builds; it has no runtime API.
 
 ## Apply CSS to existing native controls
 
@@ -209,6 +179,61 @@ lime, aqua, fuchsia, maroon and olive.
 Font fallback selects the first installed family and requested face, otherwise
 FLTK's standard sans serif. Fonts must already be installed. Sizes use FLTK
 logical drawing units and follow display scaling.
+
+## Supporting data types
+
+These public value and configuration types supply inputs and results for the
+operations above. Their fields and defaults are listed here for reference.
+
+### FLTK_Css_Node
+
+Declared in [fltk_css.h](../fltk_css.h).
+A node supplies selector metadata and state without owning a widget:
+
+| Public field | Default and meaning |
+| --- | --- |
+| `std::string type` | Empty selector type, such as `button` or `cell`. |
+| `std::string id` | Empty; matches `#id`. |
+| `std::vector<std::string> classes` | Empty; matches `.class` selectors. |
+| `bool hovered` | `false`; `:hover`. |
+| `bool focused` | `false`; `:focus`. |
+| `bool pressed` | `false`; `:active`. |
+| `bool disabled` | `false`; `:disabled` / `:enabled`. |
+| `bool checked` | `false`; `:checked`. |
+| `const FLTK_Css_Node* parent` | `nullptr`; borrowed selector ancestry. Keep the parent chain alive throughout resolution. |
+
+### FLTK_Css_Style
+
+A computed style is an independent value:
+
+| Public field | Default |
+| --- | --- |
+| `Fl_Color background` | `fl_rgb_color(245, 246, 248)` |
+| `Fl_Color color` | `fl_rgb_color(30, 35, 45)` |
+| `Fl_Color border_color` | `fl_rgb_color(205, 210, 220)` |
+| `Fl_Color selection_color` | `fl_rgb_color(90, 100, 230)` |
+| `std::string font_family` | `"sans-serif"` |
+| `int font_size` | `14` |
+| `bool bold`, `italic` | `false` |
+| `int border_width`, `border_radius` | `0` |
+
+## Headers and linking
+
+Include `<fltk_css.h>` for parsing, nodes, styles and native application, or
+`<fltk_css_widgets.h>` for the widget adapters as well.
+
+```cmake
+cmake_minimum_required(VERSION 3.21)
+project(css-example LANGUAGES CXX)
+find_package(fltk-css 0.1 CONFIG REQUIRED)
+add_executable(example main.cpp)
+target_compile_features(example PRIVATE cxx_std_17)
+target_link_libraries(example PRIVATE fltk-css::fltk-css)
+```
+
+The target supplies its FLTK dependency. A shared fltk-css uses shared FLTK so
+focus, fonts and event state are shared with the application. Match the FLTK
+linkage/runtime to the library; use `BUILD_SHARED_LIBS=OFF` for a static library.
 
 ## Limits and build options
 
