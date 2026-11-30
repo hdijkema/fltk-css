@@ -31,7 +31,7 @@ if(NOT FLTK_FOUND)
     FetchContent_MakeAvailable(fltk)
 endif()
 
-add_library(fltk-css fltk_css.cpp fltk_css_widgets.cpp fltk_css.h fltk_css_widgets.h fltk-css_global.h)
+add_library(fltk-css fltk_css.cpp fltk_css_widgets.cpp fltk_css.h fltk_css_widgets.h fltk_tristate_check_button.h fltk-css_global.h)
 add_library(fltk-css::fltk-css ALIAS fltk-css)
 target_compile_features(fltk-css PUBLIC cxx_std_17)
 target_compile_definitions(fltk-css PRIVATE FLTK_CSS_LIBRARY)
@@ -81,11 +81,19 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/examples/themes/dark.css"
         "${CMAKE_CURRENT_SOURCE_DIR}/examples/themes/light.css")
     if(FLTK_CSS_NATIVE_TESTS)
+        add_executable(fltk-css-tristate-tests tests/tristate.cpp)
+        target_link_libraries(fltk-css-tristate-tests PRIVATE fltk-css)
+        add_test(NAME css-tristate-contracts COMMAND fltk-css-tristate-tests)
+        set_tests_properties(css-tristate-contracts PROPERTIES TIMEOUT 30)
         add_executable(fltk-css-native-tests tests/native_styles.cpp)
         target_link_libraries(fltk-css-native-tests PRIVATE fltk-css)
         add_test(NAME css-native-contracts COMMAND fltk-css-native-tests)
         set_tests_properties(css-native-contracts PROPERTIES TIMEOUT 30)
         if(WIN32 AND BUILD_SHARED_LIBS)
+            add_custom_command(TARGET fltk-css-tristate-tests POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:fltk-css-tristate-tests> $<TARGET_FILE_DIR:fltk-css-tristate-tests>
+                COMMAND_EXPAND_LISTS)
             add_custom_command(TARGET fltk-css-native-tests POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 $<TARGET_RUNTIME_DLLS:fltk-css-native-tests> $<TARGET_FILE_DIR:fltk-css-native-tests>
@@ -106,7 +114,7 @@ install(TARGETS fltk-css EXPORT fltk-css-targets
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(FILES fltk_css.h fltk_css_widgets.h fltk-css_global.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES fltk_css.h fltk_css_widgets.h fltk_tristate_check_button.h fltk-css_global.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(EXPORT fltk-css-targets NAMESPACE fltk-css:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fltk-css)
 configure_package_config_file(cmake/fltk-css-config.cmake.in
     "${CMAKE_CURRENT_BINARY_DIR}/fltk-css-config.cmake"

@@ -74,3 +74,12 @@ The homepage and documentation header include a native HTML `details` dropdown
 before the theme button, linking to the other four library homepages. It uses
 ordinary links and works without JavaScript. Update both headers when the
 library list changes.
+
+## Three-state control
+
+The standalone fltk_tristate_check_button.h extends native checkbox input/painting
+without CSS ownership or application logic. It is installed with the public SDK.
+Native tests now include three-state interaction; tests/consumer independently
+finds the installed package/header. The inspected FLTK binary setter cannot represent
+mixed by value(2), so callers use the explicit state API. See
+[modules](MODULES.md) and [ADR-001](adr/001-tristate-checkbox.md).

@@ -215,3 +215,10 @@ CSS-painted borders and interactive hover/active states. Applications remain
 responsible for custom cell rendering, syntax colors and application-specific
 panel types. Theme selection and preference storage are also application concerns.
 See [development notes](docs/DEVELOPMENT.md) for local native-widget checks.
+
+A reusable native **three-state checkbox** is now included in
+[fltk_tristate_check_button.h](fltk_tristate_check_button.h): off/on/mixed with a gray
+dash, native mouse/Space/focus behavior and one callback on commit. It is independent
+of CSS/application state; see [API](docs/API.md#native-three-state-checkbox),
+[module map](docs/MODULES.md) and the [design](fltk_tristate_check_button.h.design.md).
+Native tests are opt-in through FLTK_CSS_NATIVE_TESTS.

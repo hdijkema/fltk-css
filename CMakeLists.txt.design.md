@@ -1,0 +1,14 @@
+# Library, tests and installed SDK
+
+Defines C++17 fltk-css and its exported alias/headers for static or shared builds.
+Find installed FLTK first; the existing fetch option governs fallback. Consumers
+use FLTK_CSS_STATIC or the library export macro, and shared mode requires shared
+FLTK so focus/event/font state is not duplicated. Source/header install, targets,
+config/version and license remain public package boundaries.
+
+The tri-state checkbox is header-only and added to IDE/install header lists. Native
+checks are opt-in: FLTK_CSS_NATIVE_TESTS builds ordinary native mapping plus the
+three-state event contract; parser tests stay display-independent. Shared runtime
+DLL staging follows the existing native test policy. The separate tests/consumer
+project is configured against explicit installed prefixes, not source targets.
+Normal task builds use FLTK_CSS_FETCH_FLTK=OFF and the existing installed FLTK SDK.

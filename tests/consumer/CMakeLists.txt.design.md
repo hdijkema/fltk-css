@@ -1,0 +1,7 @@
+# Installed CSS/header consumer
+
+A separate CMake project discovers only an installed fltk-css package and links its
+exported target. It builds/runs main.cpp against installed headers/transitive FLTK,
+without adding the source checkout or downloading dependencies. The parent test
+setup supplies explicit fltk-css_DIR/FLTK_DIR. CTest verifies the installed header
+is actually usable, not just listed by install metadata.

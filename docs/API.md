@@ -268,3 +268,28 @@ library's declared API; inherited FLTK methods and private implementation helper
 are outside its scope. Keep it aligned with header changes. Windows is the local
 validation target; this reference does not establish macOS/Linux runtime or
 clean-machine distribution validation.
+
+## Native three-state checkbox
+
+```cpp
+#include <fltk_tristate_check_button.h>
+auto* check = new Fl_Tristate_Check_Button(20, 20, 200, 28, "Bold");
+check->state(Fl_Tristate_Check_Button::State::mixed);
+check->callback([](Fl_Widget* widget, void*) {
+    auto state = static_cast<Fl_Tristate_Check_Button*>(widget)->state();
+    // Host maps off/on/mixed to its own model.
+}, nullptr);
+```
+
+This header-only C++17 control requires only FLTK and can be used without a CSS
+object. Parent ownership, GUI thread and native toggle type apply. Programmatic
+state changes are silent; mouse/Space/shortcut activation commits one callback
+and cycles mixed -> on -> off -> mixed. Mixed is an active gray dash, not disabled.
+Set host-owned labels/tooltips/legends to explain its domain meaning.
+
+Use state(), not the inherited binary value(), to read three states. Native drag/
+hide cancellation and focus remain available; when(0) stays silent. The existing
+CSS apply(widget) recognizes Fl_Check_Button and applies palette/selection color.
+No new CSS selector or model/storage dependency is added. See
+[design](../fltk_tristate_check_button.h.design.md) and
+[decision](adr/001-tristate-checkbox.md) for callback/qualification limits.

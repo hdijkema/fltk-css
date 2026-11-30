@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.21)
+project(css-installed-consumer LANGUAGES CXX)
+find_package(fltk-css 0.1.1 CONFIG REQUIRED)
+add_executable(css-installed-consumer main.cpp)
+target_link_libraries(css-installed-consumer PRIVATE fltk-css::fltk-css)
+enable_testing()
+add_test(NAME css-installed-header COMMAND css-installed-consumer)
