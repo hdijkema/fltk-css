@@ -61,6 +61,15 @@ public:
     FLTK_CSS_EXPORT void apply_palette(const char* window_type = "window",
                                        const char* field_type = "input") const;
 
+    // goal: Opt the application into flat native button/field/menu/tab borders.
+    // pre: GUI thread, preferably before constructing/showing application windows.
+    // result: Process-wide FLTK base scheme with flat standard boxes; palette,
+    //         widget callbacks/values and native content insets are retained.
+    // internals: Standard boxtype painters use current palette colors, including
+    //            later popups. CSS-aware boxes keep their stylesheet rendering.
+    // Calling Fl::scheme/reload_scheme later replaces this optional appearance.
+    FLTK_CSS_EXPORT static void use_flat_scheme();
+
 private:
     struct Data;
     std::unique_ptr<Data> data_;

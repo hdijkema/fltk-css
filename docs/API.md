@@ -293,3 +293,17 @@ CSS apply(widget) recognizes Fl_Check_Button and applies palette/selection color
 No new CSS selector or model/storage dependency is added. See
 [design](../fltk_tristate_check_button.h.design.md) and
 [decision](adr/001-tristate-checkbox.md) for callback/qualification limits.
+
+## Optional flat native appearance (0.1.2)
+
+Call FLTK_Css::use_flat_scheme() once on the GUI thread before showing application
+windows, then css.apply_palette() and css.apply(window). This explicit process-wide
+opt-in replaces raised/sunken standard boxes/frames with solid fills and subtle
+palette-derived edges. Content insets, native callbacks, values and keyboard editing
+remain; later native popups and scrollbar buttons share it. CSS-aware wrappers keep
+their stylesheet border/radius and hover/focus/checked rules.
+
+Later Fl::scheme/reload_scheme replaces the mode. Default parse/apply never enables
+it. Round/radio/custom boxtypes and native window title bars retain their rendering.
+No parser property or UI framework dependency is added. See
+[ADR-002](adr/002-flat-native-scheme.md).

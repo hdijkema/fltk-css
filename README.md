@@ -222,3 +222,8 @@ dash, native mouse/Space/focus behavior and one callback on commit. It is indepe
 of CSS/application state; see [API](docs/API.md#native-three-state-checkbox),
 [module map](docs/MODULES.md) and the [design](fltk_tristate_check_button.h.design.md).
 Native tests are opt-in through FLTK_CSS_NATIVE_TESTS.
+
+Version 0.1.2 adds optional FLTK_Css::use_flat_scheme() for flatter ordinary native
+fields/buttons/tabs/menus/scrollbar buttons. Select it before showing windows and
+apply the CSS palette. This process-wide mode keeps native interaction; CSS-aware
+controls retain richer states. See [API](docs/API.md).

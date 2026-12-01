@@ -13,3 +13,6 @@ FLTK parents own children. All operations run on the GUI thread; widgets have no
 connection to authored documents, background storage or translation catalogs.
 Hosts own themes, label/tooltip translations and domain values. See
 [tri-state decision](adr/001-tristate-checkbox.md) and [API](API.md).
+
+- [fltk_css_scheme.cpp](../fltk_css_scheme.cpp.design.md) owns opt-in process-wide
+  flat standard boxes without retaining widgets or stylesheet references.

@@ -12,3 +12,7 @@ three-state event contract; parser tests stay display-independent. Shared runtim
 DLL staging follows the existing native test policy. The separate tests/consumer
 project is configured against explicit installed prefixes, not source targets.
 Normal task builds use FLTK_CSS_FETCH_FLTK=OFF and the existing installed FLTK SDK.
+
+Version 0.1.2 compiles fltk_css_scheme.cpp and exports the optional static
+use_flat_scheme entry. Existing style/node ABI and parser are unchanged.
+Independent consumers require/call 0.1.2; FLTK remains the only dependency.

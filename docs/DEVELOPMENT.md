@@ -83,3 +83,11 @@ Native tests now include three-state interaction; tests/consumer independently
 finds the installed package/header. The inspected FLTK binary setter cannot represent
 mixed by value(2), so callers use the explicit state API. See
 [modules](MODULES.md) and [ADR-001](adr/001-tristate-checkbox.md).
+
+## Flat native appearance, 0.1.2
+
+use_flat_scheme resets to FLTK base and registers simple standard box painters.
+apply_palette still supplies current colors. CSS-aware boxes retain Paint_Scope.
+The host explicitly chooses process-wide policy. See
+[implementation](../fltk_css_scheme.cpp.design.md) and
+[ADR-002](adr/002-flat-native-scheme.md).

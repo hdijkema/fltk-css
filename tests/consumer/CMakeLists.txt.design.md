@@ -5,3 +5,5 @@ exported target. It builds/runs main.cpp against installed headers/transitive FL
 without adding the source checkout or downloading dependencies. The parent test
 setup supplies explicit fltk-css_DIR/FLTK_DIR. CTest verifies the installed header
 is actually usable, not just listed by install metadata.
+
+Require 0.1.2 for the flat-scheme export and exercise the installed archive.

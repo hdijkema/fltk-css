@@ -1,0 +1,17 @@
+# Public stylesheet and native presentation contract
+
+FLTK_Css owns parsed rules through its private unique pointer. parse/load publish
+complete valid rules or retain the prior sheet and expose diagnostics. style
+returns a resolved value. apply changes native presentation through ordinary groups,
+leaving table/tree implementation children alone; explicit selector application
+handles one widget. No document, layout engine, storage or translation policy lives here.
+
+apply_palette updates process-wide FLTK/tooltip colors. The static use_flat_scheme
+method in 0.1.2 explicitly changes standard box painting, independently of any
+stylesheet lifetime. parse/apply never implicitly activate it. Hosts use the GUI
+thread and keep sheets alive while CSS-aware adapters borrow them. Native classes
+retain input/callback/ownership behavior. Later Fl::scheme/reload_scheme replaces
+the flat mode. Existing style/node ABI and previous signatures are unchanged.
+
+See [API](docs/API.md), [implementation](fltk_css_scheme.cpp.design.md) and
+[ADR-002](docs/adr/002-flat-native-scheme.md).

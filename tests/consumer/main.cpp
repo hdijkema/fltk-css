@@ -4,6 +4,7 @@
 #include <iostream>
 // Installed headers/exports must provide the standalone checkbox and native styling.
 int main() {
+    FLTK_Css::use_flat_scheme();
     FLTK_Css css;
     if (!css.parse("button { selection-color: #557799; }")) return 1;
     Fl_Tristate_Check_Button check(0, 0, 150, 28, "Installed");
