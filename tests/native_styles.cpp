@@ -1,6 +1,7 @@
 #include "fltk_css_widgets.h"
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Menu_Button.H>
+#include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Text_Display.H>
 #include <FL/Fl_Text_Buffer.H>
 #include <FL/Fl_Table.H>
@@ -11,6 +12,14 @@
 void check(bool condition, const char* message)
 {
     if (!condition) throw std::runtime_error(message);
+}
+// Cancel only the synthetic menu, retrying if native show has not grabbed yet.
+void cancel_menu(void* context) {
+    auto* menu = Fl::grab();
+    if (!menu) { Fl::add_timeout(.01,cancel_menu,context); return; }
+    *static_cast<bool*>(context) = true;
+    const int key = Fl::e_keysym; Fl::e_keysym = FL_Escape;
+    Fl::handle(FL_KEYDOWN,menu); Fl::e_keysym = key;
 }
 int main()
 {
@@ -39,6 +48,9 @@ int main()
         internal->color(FL_RED);
         auto* button = new Fl_Check_Button(0, 200, 100, 25);
         auto* menu = new Fl_Menu_Button(0, 230, 100, 25);
+        auto* size = new Fl_Input_Choice(0,270,100,28); size->add("11|13"); size->value("13");
+        auto* styled_menu = new Fl_Css_Widget<Fl_Menu_Button>(css,150,230,100,28,"Options");
+        styled_menu->css_type("button"); styled_menu->add("One");
         card->end();
         window.end();
         css.apply(window);
@@ -50,6 +62,18 @@ int main()
         check(internal->color() == FL_RED, "Table internals retain their own styling");
         check(button->selection_color() == fl_rgb_color(0x55,0x77,0x99), "Checkbox selection color");
         check(menu->textcolor() == fl_rgb_color(0x22,0x44,0x66) && menu->textsize() == 16, "Native menu text");
+        check(size->menubutton()->box() == FL_FLAT_BOX && size->menubutton()->color() == size->input()->color() &&
+              std::string(size->value()) == "13", "Compound input styling changed the value or kept a nested button frame");
+        window.show();
+        bool cancelled = false;
+        Fl::add_timeout(.01,cancel_menu,&cancelled);
+        const int old_key = Fl::e_keysym, old_state = Fl::e_state;
+        Fl::e_keysym = ' '; Fl::e_state = 0;
+        styled_menu->handle(FL_KEYDOWN);
+        Fl::e_keysym = old_key; Fl::e_state = old_state;
+        Fl::remove_timeout(cancel_menu,&cancelled);
+        check(cancelled && !styled_menu->css_node().pressed, "Native menu cancellation retained CSS pressed state");
+        window.hide();
         input->color(FL_BLUE);
         css.apply(window, false);
         check(input->color() == FL_BLUE, "Single-widget application does not recurse");

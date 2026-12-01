@@ -91,3 +91,11 @@ apply_palette still supplies current colors. CSS-aware boxes retain Paint_Scope.
 The host explicitly chooses process-wide policy. See
 [implementation](../fltk_css_scheme.cpp.design.md) and
 [ADR-002](adr/002-flat-native-scheme.md).
+
+## Native compound fields
+
+Native styling removes the inner Fl_Input_Choice arrow frame and classifies its
+parent as input. The recursive boundary reconciles the internal arrow fill/ink
+after child selectors have resolved. Menu wrappers account for the release consumed
+by FLTK's nested popup. Native contracts exercise real Space/Escape cancellation
+and retained CSS state; the Typelior captures verify appearance in both palettes.

@@ -7,3 +7,6 @@ setup supplies explicit fltk-css_DIR/FLTK_DIR. CTest verifies the installed head
 is actually usable, not just listed by install metadata.
 
 Require 0.1.2 for the flat-scheme export and exercise the installed archive.
+
+Current dropdown-composition update requires 0.1.3. Source and installed
+consumers retain native FLTK controls and independently verify the updated package.

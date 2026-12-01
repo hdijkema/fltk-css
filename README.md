@@ -227,3 +227,8 @@ Version 0.1.2 adds optional FLTK_Css::use_flat_scheme() for flatter ordinary nat
 fields/buttons/tabs/menus/scrollbar buttons. Select it before showing windows and
 apply the CSS palette. This process-wide mode keeps native interaction; CSS-aware
 controls retain richer states. See [API](docs/API.md).
+
+Version 0.1.3 styles native Fl_Input_Choice as one compound input: its internal
+arrow has no second frame and shares the editable field's fill/ink. CSS-wrapped
+Fl_Menu_Button clears its transient pressed state after native popup dismissal.
+No input/menu callbacks or native menu placement are replaced.

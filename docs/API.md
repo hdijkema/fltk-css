@@ -307,3 +307,13 @@ Later Fl::scheme/reload_scheme replaces the mode. Default parse/apply never enab
 it. Round/radio/custom boxtypes and native window title bars retain their rendering.
 No parser property or UI framework dependency is added. See
 [ADR-002](adr/002-flat-native-scheme.md).
+
+## Compound native fields and CSS menus (0.1.3)
+
+apply recognizes Fl_Input_Choice as input. Its internal native menu button uses
+FL_FLAT_BOX and, after recursive styling, the editable child's background/ink.
+FLTK retains the outer frame, geometry, editable values, standard items and callback.
+This changes appearance only when CSS is explicitly applied; it does not select
+a native scheme or replace the widget. CSS-aware Fl_Menu_Button wrappers clear
+their pressed pseudo-state when the synchronous native menu returns, including
+cancel. A widget tracker prevents access after deletion by a menu callback.

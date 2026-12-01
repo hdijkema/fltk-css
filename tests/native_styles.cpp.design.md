@@ -1,0 +1,11 @@
+# Native CSS integration contracts
+
+The synthetic native window combines CSS wrappers and ordinary FLTK input/display/
+menu/tree/table widgets. Assertions exercise selector ancestry, real native property
+projection, internal ownership, single-widget application and shared palette.
+
+An actual Fl_Input_Choice retains its value while receiving one outer field frame.
+A CSS-wrapped native menu is opened with Space and cancelled by a timed Escape
+inside FLTK's popup loop. Its pressed pseudo-state must clear on return. Timers and
+event globals are restored; explicit native-window tests use no clipboard or files.
+The fixture requires a display and does not qualify other platforms/accessibility.

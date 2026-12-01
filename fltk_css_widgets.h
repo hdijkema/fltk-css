@@ -8,6 +8,8 @@
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Menu_Button.H>
+#include <type_traits>
 #include <utility>
 
 // Metadata stays with the widget: no global registry or dangling widget entries.
@@ -97,8 +99,17 @@ public:
         default: break;
         }
         // Some FLTK callbacks delete their widget. Do not access this afterwards.
-        const int handled = Base::handle(event);
-        return (event == FL_ENTER || event == FL_LEAVE) ? 1 : handled;
+        if constexpr (std::is_base_of_v<Fl_Menu_Button, Base>) {
+            // Native menus consume their release inside popup(). Clear the CSS
+            // press after that nested loop, respecting deletion by a callback.
+            Fl_Widget_Tracker alive(this);
+            const int handled = Base::handle(event);
+            if (!alive.deleted() && pressed_) { pressed_ = false; this->redraw(); }
+            return (event == FL_ENTER || event == FL_LEAVE) ? 1 : handled;
+        } else {
+            const int handled = Base::handle(event);
+            return (event == FL_ENTER || event == FL_LEAVE) ? 1 : handled;
+        }
     }
 
 protected:

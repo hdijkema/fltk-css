@@ -16,3 +16,7 @@ Hosts own themes, label/tooltip translations and domain values. See
 
 - [fltk_css_scheme.cpp](../fltk_css_scheme.cpp.design.md) owns opt-in process-wide
   flat standard boxes without retaining widgets or stylesheet references.
+
+- [Widget adapter implementation](../fltk_css_widgets.cpp.design.md) covers native
+  property application and compound-field appearance; the
+  [wrapper header](../fltk_css_widgets.h.design.md) owns CSS state during native menus.

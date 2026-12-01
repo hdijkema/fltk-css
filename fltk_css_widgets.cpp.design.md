@@ -1,0 +1,18 @@
+# Native property adaptation and CSS painting
+
+This module maps resolved CSS to existing FLTK colors, text fonts, selection and
+native menu/tree/table/editor properties. native_type identifies specific native
+widgets before their base classes. resolve walks actual ancestry and honors wrapper
+metadata. Font metadata is cached on the GUI thread. Paint_Scope restores the prior
+style during nested child drawing; CSS boxtype painters keep no widget pointer.
+
+FLTK_Css::apply can style one widget or recurse through its owned group children;
+tree/table implementation children retain native rendering. Fl_Input_Choice is an
+input: its native arrow uses FL_FLAT_BOX and, after recursive child styling, shares
+the editable child's fill/ink. The native outer frame, internal geometry, items,
+callbacks and values are unchanged. This avoids a button frame inside a field frame.
+
+apply_palette updates FLTK globals used by late native menus and tooltips. This is
+explicit process-wide presentation state; parse/apply does not select a scheme.
+All widget operations are GUI-thread only. Native contracts cover ancestry, text,
+tree defaults, preserved internal widgets, compound fields and real menu cancel.

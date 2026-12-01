@@ -2,6 +2,7 @@
 #include <FL/fl_draw.H>
 #include <FL/Fl_Text_Editor.H>
 #include <FL/Fl_Menu_.H>
+#include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Tree.H>
 #include <FL/Fl_Table.H>
 #include <FL/Fl_Tabs.H>
@@ -112,6 +113,10 @@ void apply(Fl_Widget& widget, const FLTK_Css_Style& style)
     widget.labelfont(face);
     widget.labelsize(style.font_size);
     widget.selection_color(dynamic_cast<Fl_Button*>(&widget) ? style.background : style.selection_color);
+    // A compound field has one outer frame; keep its native arrow unframed.
+    // Editing, menu callbacks and FLTK's internal placement remain unchanged.
+    if (auto* choice = dynamic_cast<Fl_Input_Choice*>(&widget))
+        choice->menubutton()->box(FL_FLAT_BOX);
     if (auto* input = dynamic_cast<Fl_Input_*>(&widget)) {
         input->textfont(face);
         input->textsize(style.font_size);
@@ -155,6 +160,7 @@ const char* native_type(const Fl_Widget& widget)
     if (dynamic_cast<const Fl_Text_Editor*>(&widget)) return "editor";
     if (dynamic_cast<const Fl_Text_Display*>(&widget)) return "display";
     if (dynamic_cast<const Fl_Input_*>(&widget)) return "input";
+    if (dynamic_cast<const Fl_Input_Choice*>(&widget)) return "input";
     if (dynamic_cast<const Fl_Tree*>(&widget)) return "tree";
     if (dynamic_cast<const Fl_Table*>(&widget)) return "table";
     if (dynamic_cast<const Fl_Tabs*>(&widget)) return "tabs";
@@ -208,6 +214,11 @@ void FLTK_Css::apply(Fl_Widget& widget, bool recursive) const
     if (recursive && !dynamic_cast<Fl_Table*>(&widget) && !dynamic_cast<Fl_Tree*>(&widget))
         if (auto* group = widget.as_group())
             for (int i = 0; i < group->children(); ++i) apply(*group->child(i));
+    // The internal menu is part of the editable field, not a second button face.
+    if (auto* choice = dynamic_cast<Fl_Input_Choice*>(&widget)) {
+        choice->menubutton()->color(choice->input()->color());
+        choice->menubutton()->labelcolor(choice->input()->textcolor());
+    }
 }
 
 void FLTK_Css::apply_palette(const char* window_type, const char* field_type) const
