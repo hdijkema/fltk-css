@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include <fltk_css.h>
 #include <fltk_tristate_check_button.h>
+#include <FL/Fl_Group.H>
+#include <FL/Fl_Tabs.H>
+#include <FL/Fl_Hold_Browser.H>
 #include <iostream>
 // Installed headers/exports must provide the standalone checkbox and native styling.
 int main() {
@@ -11,6 +14,14 @@ int main() {
     css.apply(check);
     check.state(Fl_Tristate_Check_Button::State::on);
     if (!check.value() || check.selection_color() != fl_rgb_color(0x55, 0x77, 0x99)) return 1;
+    Fl_Group root(0,0,300,200);
+    auto* tabs=new Fl_Tabs(0,0,300,200);
+    auto* page=new Fl_Group(0,25,300,175,"Page");
+    auto* browser=new Fl_Hold_Browser(5,30,290,160);
+    page->end(); tabs->end(); root.end();
+    if(!css.parse("* { selection-color: #0066cc; font-size: 13px; } group { background: #e4e6e8; }")) return 1;
+    css.apply(root);
+    if(page->selection_color()!=page->color() || browser->textsize()!=13) return 1;
     std::cout << "PASS installed tri-state header and CSS target\n";
     return 0;
 }

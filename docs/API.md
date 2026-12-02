@@ -317,3 +317,10 @@ This changes appearance only when CSS is explicitly applied; it does not select
 a native scheme or replace the widget. CSS-aware Fl_Menu_Button wrappers clear
 their pressed pseudo-state when the synchronous native menu returns, including
 cancel. A widget tracker prevents access after deletion by a menu callback.
+
+## Native tabs and browsers
+
+In 0.1.4 browser identifies Fl_Browser_ subclasses and textfont/textsize/textcolor
+follow resolved CSS. Fl_Tabs retains its selection-color for the active tab; child
+pages use their resolved background as selection_color because that property paints
+the inactive tab in native FLTK. Selection accents for fields/lists remain intact.

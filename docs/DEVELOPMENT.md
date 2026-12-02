@@ -99,3 +99,9 @@ parent as input. The recursive boundary reconciles the internal arrow fill/ink
 after child selectors have resolved. Menu wrappers account for the release consumed
 by FLTK's nested popup. Native contracts exercise real Space/Escape cancellation
 and retained CSS state; the Typelior captures verify appearance in both palettes.
+
+## Native tabs/browser correction, 0.1.4
+
+Inactive Fl_Tabs headers use child selection_color, so the adapter maps tab-page
+chrome to the page background. Browsers receive their native text properties and
+a distinct browser selector. Native tests exercise switching and repeated apply.

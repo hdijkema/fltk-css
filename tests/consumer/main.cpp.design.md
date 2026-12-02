@@ -9,3 +9,7 @@ rather than source include paths.
 The installed consumer calls use_flat_scheme before constructing the native
 checkbox. This proves linkage while retaining installed palette/checkbox behavior.
 Actual appearance is reviewed in Typelior light/dark captures.
+
+The installed consumer now requires 0.1.4 and verifies real native page colors
+and browser text size through the exported apply method, in addition to the
+standalone tri-state header. It uses synthetic widget ownership only.

@@ -16,3 +16,12 @@ apply_palette updates FLTK globals used by late native menus and tooltips. This 
 explicit process-wide presentation state; parse/apply does not select a scheme.
 All widget operations are GUI-thread only. Native contracts cover ancestry, text,
 tree defaults, preserved internal widgets, compound fields and real menu cancel.
+
+## Native tab pages and browsers (0.1.4)
+
+FLTK paints an inactive tab using its child page selection_color. apply maps that
+page color to its resolved background, while Fl_Tabs keeps its explicit active-tab
+selection color. Ordinary list/input selection accents are unchanged. Browsers are
+classified as browser before their group base and receive textfont/textsize/textcolor
+as well as ordinary label properties. No tab/browser replacement or event policy
+is added. Native tests switch tabs/reapply CSS and check actual text properties.

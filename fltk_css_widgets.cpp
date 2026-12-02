@@ -6,6 +6,7 @@
 #include <FL/Fl_Tree.H>
 #include <FL/Fl_Table.H>
 #include <FL/Fl_Tabs.H>
+#include <FL/Fl_Browser_.H>
 #include <FL/Fl_Scrollbar.H>
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Tooltip.H>
@@ -113,6 +114,9 @@ void apply(Fl_Widget& widget, const FLTK_Css_Style& style)
     widget.labelfont(face);
     widget.labelsize(style.font_size);
     widget.selection_color(dynamic_cast<Fl_Button*>(&widget) ? style.background : style.selection_color);
+    // FLTK paints an inactive tab with its page's selection_color, rather than
+    // the tabs widget's color. A page is chrome, not a selectable list item.
+    if (dynamic_cast<Fl_Tabs*>(widget.parent())) widget.selection_color(style.background);
     // A compound field has one outer frame; keep its native arrow unframed.
     // Editing, menu callbacks and FLTK's internal placement remain unchanged.
     if (auto* choice = dynamic_cast<Fl_Input_Choice*>(&widget))
@@ -135,6 +139,11 @@ void apply(Fl_Widget& widget, const FLTK_Css_Style& style)
         menu->textfont(face);
         menu->textsize(style.font_size);
         menu->textcolor(style.color);
+    }
+    if (auto* browser = dynamic_cast<Fl_Browser_*>(&widget)) {
+        browser->textfont(face);
+        browser->textsize(style.font_size);
+        browser->textcolor(style.color);
     }
     if (dynamic_cast<Fl_Check_Button*>(&widget)) widget.selection_color(style.selection_color);
     if (auto* tree = dynamic_cast<Fl_Tree*>(&widget)) {
@@ -162,6 +171,7 @@ const char* native_type(const Fl_Widget& widget)
     if (dynamic_cast<const Fl_Input_*>(&widget)) return "input";
     if (dynamic_cast<const Fl_Input_Choice*>(&widget)) return "input";
     if (dynamic_cast<const Fl_Tree*>(&widget)) return "tree";
+    if (dynamic_cast<const Fl_Browser_*>(&widget)) return "browser";
     if (dynamic_cast<const Fl_Table*>(&widget)) return "table";
     if (dynamic_cast<const Fl_Tabs*>(&widget)) return "tabs";
     if (dynamic_cast<const Fl_Scrollbar*>(&widget)) return "scrollbar";

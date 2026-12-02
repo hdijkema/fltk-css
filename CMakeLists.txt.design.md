@@ -19,3 +19,6 @@ Independent consumers require/call 0.1.2; FLTK remains the only dependency.
 
 Current dropdown-composition update requires 0.1.3. Source and installed
 consumers retain native FLTK controls and independently verify the updated package.
+
+Version 0.1.4 corrects inactive native tabs and maps browser text properties. No
+public struct/signature or dependency changes. Native tests exercise both contracts.

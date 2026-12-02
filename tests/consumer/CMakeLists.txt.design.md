@@ -10,3 +10,7 @@ Require 0.1.2 for the flat-scheme export and exercise the installed archive.
 
 Current dropdown-composition update requires 0.1.3. Source and installed
 consumers retain native FLTK controls and independently verify the updated package.
+
+The installed consumer now requires 0.1.4 and verifies real native page colors
+and browser text size through the exported apply method, in addition to the
+standalone tri-state header. It uses synthetic widget ownership only.

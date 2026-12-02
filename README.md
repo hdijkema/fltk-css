@@ -232,3 +232,6 @@ Version 0.1.3 styles native Fl_Input_Choice as one compound input: its internal
 arrow has no second frame and shares the editable field's fill/ink. CSS-wrapped
 Fl_Menu_Button clears its transient pressed state after native popup dismissal.
 No input/menu callbacks or native menu placement are replaced.
+
+Native adaptation in 0.1.4 also covers browser text and neutral inactive tab pages.
+The underlying FLTK controls retain their input/ownership behavior.

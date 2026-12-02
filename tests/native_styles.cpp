@@ -6,6 +6,8 @@
 #include <FL/Fl_Text_Buffer.H>
 #include <FL/Fl_Table.H>
 #include <FL/Fl_Tree.H>
+#include <FL/Fl_Tabs.H>
+#include <FL/Fl_Hold_Browser.H>
 #include <iostream>
 #include <stdexcept>
 
@@ -31,6 +33,8 @@ int main()
                         "tree { color: #123456; border-color: #345678; } "
                         "button { selection-color: #557799; } "
                         "menu { color: #224466; font-size: 16px; } "
+                        "tabs { selection-color: #ffffff; } "
+                        "group { background: #e4e6e8; } "
                         "special { color: #776655; }"), "Native stylesheet parses");
         Fl_Text_Buffer buffer;
         Fl_Css_Window window(css, 0, 0, 500, 500);
@@ -51,6 +55,11 @@ int main()
         auto* size = new Fl_Input_Choice(0,270,100,28); size->add("11|13"); size->value("13");
         auto* styled_menu = new Fl_Css_Widget<Fl_Menu_Button>(css,150,230,100,28,"Options");
         styled_menu->css_type("button"); styled_menu->add("One");
+        auto* tabs = new Fl_Tabs(260,300,220,150);
+        auto* first = new Fl_Group(260,325,220,125,"First"); first->end();
+        auto* second = new Fl_Group(260,325,220,125,"Second");
+        auto* browser = new Fl_Hold_Browser(265,330,200,100); browser->add("Sample");
+        second->end(); tabs->end(); tabs->value(first);
         card->end();
         window.end();
         css.apply(window);
@@ -62,6 +71,13 @@ int main()
         check(internal->color() == FL_RED, "Table internals retain their own styling");
         check(button->selection_color() == fl_rgb_color(0x55,0x77,0x99), "Checkbox selection color");
         check(menu->textcolor() == fl_rgb_color(0x22,0x44,0x66) && menu->textsize() == 16, "Native menu text");
+        check(first->selection_color()==first->color() && second->selection_color()==second->color(),
+              "Inactive tabs use page chrome, not the global selection accent");
+        check(tabs->selection_color()==fl_rgb_color(255,255,255),"Active tab retains its explicit selection color");
+        check(browser->textsize()==browser->labelsize() && browser->textcolor()==browser->labelcolor(),
+              "Native browser text follows the same stylesheet as labels");
+        tabs->value(second); css.apply(window);
+        check(first->selection_color()==first->color(),"Switching/reapplying theme changes inactive tab fill");
         check(size->menubutton()->box() == FL_FLAT_BOX && size->menubutton()->color() == size->input()->color() &&
               std::string(size->value()) == "13", "Compound input styling changed the value or kept a nested button frame");
         window.show();

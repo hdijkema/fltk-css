@@ -9,3 +9,7 @@ A CSS-wrapped native menu is opened with Space and cancelled by a timed Escape
 inside FLTK's popup loop. Its pressed pseudo-state must clear on return. Timers and
 event globals are restored; explicit native-window tests use no clipboard or files.
 The fixture requires a display and does not qualify other platforms/accessibility.
+
+The fixture now contains native Fl_Tabs with two actual pages and a native browser.
+It asserts neutral inactive page colors before/after switching and recursive CSS
+reapplication, retained active-tab fill, and projected browser text size/color.
