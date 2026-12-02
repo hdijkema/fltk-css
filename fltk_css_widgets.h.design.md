@@ -24,3 +24,8 @@ field focus. The popup event loop has a bounded paint scope, and native child
 keyboard entry retains a neutral framed fallback. Groups redraw both children
 when repainting the full field, avoiding partial-damage erasure. Ownership and
 stylesheet lifetime remain the existing FLTK contracts. No widget registry exists.
+
+The arrow uses FLTK's standard arrow painter in the input's foreground. Its native
+menu child retains menu-role colors/font even while closed, so keyboard and mouse
+popup paths use the same menu palette without repainting a second button face.
+Mouse popup paint scopes resolve the menu role separately from input focus.

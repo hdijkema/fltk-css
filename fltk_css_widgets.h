@@ -122,7 +122,11 @@ public:
             Fl_Widget_Tracker alive(this);
             // A native popup runs a nested event loop. Keep its CSS frame style
             // alive for that loop rather than inheriting the arrow's flat box.
-            const auto popup_style=css_style();
+            const auto popup_style=[this] {
+                if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>)
+                    return fltk_css_detail::resolve(stylesheet_,*this->menubutton());
+                else return css_style();
+            }();
             fltk_css_detail::Paint_Scope popup_scope(popup_style);
             if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>)
                 this->menubutton()->menu_box(fltk_css_detail::box_type(false));
@@ -145,14 +149,20 @@ protected:
             // Fl_Input_Choice::draw hard-codes native boxes. Paint its composition
             // here so CSS border/focus/radius properties apply to the entire field.
             fltk_css_detail::apply(*this->input(),style);
-            fltk_css_detail::apply(*this->menubutton(),style);
+            const auto menu_style=fltk_css_detail::resolve(stylesheet_,*this->menubutton());
+            fltk_css_detail::apply(*this->menubutton(),menu_style);
             this->input()->box(FL_FLAT_BOX);
             this->menubutton()->box(FL_FLAT_BOX);
             this->menubutton()->menu_box(fltk_css_detail::box_type(false));
             this->draw_box(this->box(),this->color());
             const int border=(std::max)(1,style.border_width);
             fl_push_clip(this->x()+border,this->y()+border,(std::max)(1,this->w()-2*border),(std::max)(1,this->h()-2*border));
-            this->draw_child(*this->input()); this->draw_child(*this->menubutton());
+            this->draw_child(*this->input());
+            // Keep menu properties ready for both mouse and child-direct keyboard
+            // popup paths, while its arrow belongs visually to the input surface.
+            auto* arrow=this->menubutton();
+            fl_draw_arrow(Fl_Rect(arrow->x(),arrow->y(),arrow->w(),arrow->h()),FL_ARROW_CHOICE,FL_ORIENT_NONE,
+                          this->active_r() ? style.color : fl_inactive(style.color));
             fl_pop_clip();
             this->draw_label();
         } else Base::draw();
