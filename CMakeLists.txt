@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(fltk-css VERSION 0.1.4 LANGUAGES CXX)
+project(fltk-css VERSION 0.1.5 LANGUAGES CXX)
 if(APPLE)
     enable_language(OBJCXX)
 endif()
@@ -31,13 +31,21 @@ if(NOT FLTK_FOUND)
     FetchContent_MakeAvailable(fltk)
 endif()
 
-add_library(fltk-css fltk_css.cpp fltk_css_widgets.cpp fltk_css_scheme.cpp fltk_css.h fltk_css_widgets.h fltk_tristate_check_button.h fltk-css_global.h)
+foreach(theme light dark classic office)
+    string(TOUPPER "${theme}" upper)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/themes/${theme}.css")
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/themes/${theme}.css" FLTK_CSS_THEME_${upper})
+endforeach()
+configure_file(fltk_css_themes.h.in generated/fltk_css_themes.h @ONLY)
+
+add_library(fltk-css fltk_css_themes.cpp fltk_css.cpp fltk_css_widgets.cpp fltk_css_scheme.cpp fltk_css.h fltk_css_widgets.h fltk_tristate_check_button.h fltk-css_global.h)
 add_library(fltk-css::fltk-css ALIAS fltk-css)
 target_compile_features(fltk-css PUBLIC cxx_std_17)
 target_compile_definitions(fltk-css PRIVATE FLTK_CSS_LIBRARY)
 if(NOT BUILD_SHARED_LIBS)
     target_compile_definitions(fltk-css PUBLIC FLTK_CSS_STATIC)
 endif()
+target_include_directories(fltk-css PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(fltk-css PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>)
@@ -125,3 +133,5 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fltk-css-config.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/fltk-css-config-version.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fltk-css)
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/fltk-css)
+
+install(DIRECTORY themes/ DESTINATION ${CMAKE_INSTALL_DATADIR}/fltk-css/themes FILES_MATCHING PATTERN "*.css")

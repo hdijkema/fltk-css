@@ -1,0 +1,8 @@
+// Generated from the canonical CSS assets. Do not edit this generated header.
+#pragma once
+namespace fltk_css_themes {
+inline constexpr char light[]=R"FLTKTHEME(@FLTK_CSS_THEME_LIGHT@)FLTKTHEME";
+inline constexpr char dark[]=R"FLTKTHEME(@FLTK_CSS_THEME_DARK@)FLTKTHEME";
+inline constexpr char classic[]=R"FLTKTHEME(@FLTK_CSS_THEME_CLASSIC@)FLTKTHEME";
+inline constexpr char office[]=R"FLTKTHEME(@FLTK_CSS_THEME_OFFICE@)FLTKTHEME";
+}

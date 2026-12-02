@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include <fltk_css.h>
+#include <fltk_css_widgets.h>
 #include <fltk_tristate_check_button.h>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Tabs.H>
@@ -7,6 +8,10 @@
 #include <iostream>
 // Installed headers/exports must provide the standalone checkbox and native styling.
 int main() {
+    FLTK_Css standard;
+    if(!standard.parse(FLTK_Css::theme_source("office"))) return 10;
+    Fl_Css_Input_Choice choice(standard,0,0,180,32); choice.value("Editable");
+
     FLTK_Css::use_flat_scheme();
     FLTK_Css css;
     if (!css.parse("button { selection-color: #557799; }")) return 1;

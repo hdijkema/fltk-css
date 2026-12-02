@@ -8,6 +8,9 @@
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Input_Choice.H>
+#include <FL/fl_draw.H>
+#include <algorithm>
 #include <FL/Fl_Menu_Button.H>
 #include <type_traits>
 #include <utility>
@@ -24,6 +27,7 @@ namespace fltk_css_detail {
 inline const char* type(const Fl_Widget*) { return "widget"; }
 inline const char* type(const Fl_Button*) { return "button"; }
 inline const char* type(const Fl_Input*) { return "input"; }
+inline const char* type(const Fl_Input_Choice*) { return "input"; }
 inline const char* type(const Fl_Double_Window*) { return "window"; }
 inline const char* type(const Fl_Group*) { return "group"; }
 inline const char* type(const Fl_Box*) { return "label"; }
@@ -59,6 +63,7 @@ public:
         this->box(fltk_css_detail::box_type(dynamic_cast<Fl_Box*>(this) == nullptr));
         // Buttons use a down_box while pressed. Keep both paths CSS-controlled.
         if (auto* button = dynamic_cast<Fl_Button*>(this)) button->down_box(fltk_css_detail::box_type());
+        if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>) resize(x,y,w,h);
     }
 
     void css_id(std::string id) { id_ = std::move(id); this->redraw(); }
@@ -73,6 +78,7 @@ public:
         node.classes = classes_;
         node.hovered = hovered_;
         node.focused = Fl::focus() == this;
+        if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>) node.focused = this->contains(Fl::focus());
         node.pressed = pressed_;
         node.disabled = !this->active_r();
         if (auto* button = dynamic_cast<const Fl_Button*>(this))
@@ -81,6 +87,17 @@ public:
     }
 
     FLTK_Css_Style css_style() const { return fltk_css_detail::resolve(stylesheet_, *this); }
+
+    // Compound fields keep a single outer frame and native input/menu children.
+    // Text uses the same left inset as Fl_Css_Input; the arrow gets its own hit area.
+    void resize(int x,int y,int w,int h) override
+    {
+        Base::resize(x,y,w,h);
+        if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>) {
+            this->input()->resize(x+10,y+2,(std::max)(1,w-38),(std::max)(1,h-4));
+            this->menubutton()->resize(x+w-26,y+2,24,(std::max)(1,h-4));
+        }
+    }
 
     int handle(int event) override
     {
@@ -99,10 +116,16 @@ public:
         default: break;
         }
         // Some FLTK callbacks delete their widget. Do not access this afterwards.
-        if constexpr (std::is_base_of_v<Fl_Menu_Button, Base>) {
+        if constexpr (std::is_base_of_v<Fl_Menu_Button, Base> || std::is_base_of_v<Fl_Input_Choice, Base>) {
             // Native menus consume their release inside popup(). Clear the CSS
             // press after that nested loop, respecting deletion by a callback.
             Fl_Widget_Tracker alive(this);
+            // A native popup runs a nested event loop. Keep its CSS frame style
+            // alive for that loop rather than inheriting the arrow's flat box.
+            const auto popup_style=css_style();
+            fltk_css_detail::Paint_Scope popup_scope(popup_style);
+            if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>)
+                this->menubutton()->menu_box(fltk_css_detail::box_type(false));
             const int handled = Base::handle(event);
             if (!alive.deleted() && pressed_) { pressed_ = false; this->redraw(); }
             return (event == FL_ENTER || event == FL_LEAVE) ? 1 : handled;
@@ -118,7 +141,21 @@ protected:
         const auto style = css_style();
         fltk_css_detail::apply(*this, style);
         fltk_css_detail::Paint_Scope scope(style);
-        Base::draw();
+        if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>) {
+            // Fl_Input_Choice::draw hard-codes native boxes. Paint its composition
+            // here so CSS border/focus/radius properties apply to the entire field.
+            fltk_css_detail::apply(*this->input(),style);
+            fltk_css_detail::apply(*this->menubutton(),style);
+            this->input()->box(FL_FLAT_BOX);
+            this->menubutton()->box(FL_FLAT_BOX);
+            this->menubutton()->menu_box(fltk_css_detail::box_type(false));
+            this->draw_box(this->box(),this->color());
+            const int border=(std::max)(1,style.border_width);
+            fl_push_clip(this->x()+border,this->y()+border,(std::max)(1,this->w()-2*border),(std::max)(1,this->h()-2*border));
+            this->draw_child(*this->input()); this->draw_child(*this->menubutton());
+            fl_pop_clip();
+            this->draw_label();
+        } else Base::draw();
     }
 
 private:
@@ -134,6 +171,7 @@ using Fl_Css_Button = Fl_Css_Widget<Fl_Button>;
 using Fl_Css_Box = Fl_Css_Widget<Fl_Box>;
 using Fl_Css_Group = Fl_Css_Widget<Fl_Group>;
 using Fl_Css_Input = Fl_Css_Widget<Fl_Input>;
+using Fl_Css_Input_Choice = Fl_Css_Widget<Fl_Input_Choice>;
 using Fl_Css_Window = Fl_Css_Widget<Fl_Double_Window>;
 
 #endif

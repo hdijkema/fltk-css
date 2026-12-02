@@ -1,0 +1,6 @@
+# Standard theme checks
+
+All four built-in sources must parse. Normal and focused input borders retain
+at least 3:1 contrast to the field fill, normal text at least 4.5:1 and disabled
+text at least 3:1. These palette checks are not whole-application accessibility
+certification. Unknown standard names fail explicitly without replacing a sheet.

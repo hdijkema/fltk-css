@@ -15,3 +15,10 @@ the flat mode. Existing style/node ABI and previous signatures are unchanged.
 
 See [API](docs/API.md), [implementation](fltk_css_scheme.cpp.design.md) and
 [ADR-002](docs/adr/002-flat-native-scheme.md).
+
+# Standard theme API
+
+Static theme_source(name) returns a borrowed immutable light/dark/classic/office
+CSS string valid until library unload, or throws invalid_argument for an unknown
+name. It does not parse, mutate palette or select a global FLTK scheme. Compose
+with application/user CSS, parse atomically, then apply palette/scheme explicitly.

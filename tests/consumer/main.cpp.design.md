@@ -13,3 +13,6 @@ Actual appearance is reviewed in Typelior light/dark captures.
 The installed consumer now requires 0.1.4 and verifies real native page colors
 and browser text size through the exported apply method, in addition to the
 standalone tri-state header. It uses synthetic widget ownership only.
+
+The installed SDK smoke consumer parses the Office standard source and constructs
+an editable CSS choice without a source-tree dependency or runtime CSS file.

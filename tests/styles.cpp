@@ -1,6 +1,7 @@
 #include "fltk_css_widgets.h"
 #include <cstdlib>
 #include <iostream>
+#include <cmath>
 
 namespace {
 int checks = 0;
@@ -111,5 +112,28 @@ int main(int argc, char** argv)
     // Stack children must be removed before their parent's destructor.
     window.remove(card);
     for (int i = 1; i < argc; ++i) check(css.load(argv[i]), argv[i]);
+    auto luminance=[](Fl_Color color) {
+        unsigned char r,g,b; Fl::get_color(color,r,g,b);
+        auto channel=[](unsigned char value) { const double c=value/255.0; return c<=.04045 ? c/12.92 : std::pow((c+.055)/1.055,2.4); };
+        return .2126*channel(r)+.7152*channel(g)+.0722*channel(b);
+    };
+    auto contrast=[&](Fl_Color a,Fl_Color b) {
+        const double left=luminance(a),right=luminance(b);
+        return (std::max(left,right)+.05)/(std::min(left,right)+.05);
+    };
+    for(const char* theme : {"light","dark","classic","office"}) {
+        check(css.parse(FLTK_Css::theme_source(theme)),"Standard theme parses");
+        FLTK_Css_Node field; field.type="input";
+        check(css.style(field).border_width>=1,"Standard theme keeps a visible field boundary");
+        check(contrast(css.style(field).border_color,css.style(field).background)>=3,"Standard field boundary has measurable contrast");
+        check(contrast(css.style(field).color,css.style(field).background)>=4.5,"Standard field text is readable");
+        field.focused=true;
+        check(css.style(field).border_width>=1 && contrast(css.style(field).border_color,css.style(field).background)>=3,"Focused field retains its readable frame");
+        field.focused=false; field.disabled=true;
+        check(css.style(field).border_width>=1 && contrast(css.style(field).color,css.style(field).background)>=3,"Disabled fields retain a boundary and readable muted text");
+    }
+    bool unknown=false;
+    try { FLTK_Css::theme_source("missing"); } catch(const std::invalid_argument&) { unknown=true; }
+    check(unknown,"Unknown standard theme is rejected explicitly");
     std::cout << checks << " CSS checks passed\n";
 }

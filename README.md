@@ -235,3 +235,10 @@ No input/menu callbacks or native menu placement are replaced.
 
 Native adaptation in 0.1.4 also covers browser text and neutral inactive tab pages.
 The underlying FLTK controls retain their input/ownership behavior.
+
+
+Standard reusable desktop themes now ship as CSS and compiled sources: light,
+dark (VS Code Dark Modern inspired), classic and office (Fluent inspired).
+Use `FLTK_Css::theme_source(name)` and append application/user overlays. The
+CSS-aware editable field is `Fl_Css_Input_Choice`, with one explicit field frame
+and native editing/menu behavior. See [standard themes](docs/THEMES.md).

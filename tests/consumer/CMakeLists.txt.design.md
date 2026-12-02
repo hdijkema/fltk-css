@@ -14,3 +14,6 @@ consumers retain native FLTK controls and independently verify the updated packa
 The installed consumer now requires 0.1.4 and verifies real native page colors
 and browser text size through the exported apply method, in addition to the
 standalone tri-state header. It uses synthetic widget ownership only.
+
+The installed consumer requires 0.1.5 and instantiates the public editable CSS
+choice plus standard-theme lookup, proving the new header and library match.

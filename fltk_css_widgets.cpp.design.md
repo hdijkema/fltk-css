@@ -25,3 +25,11 @@ selection color. Ordinary list/input selection accents are unchanged. Browsers a
 classified as browser before their group base and receive textfont/textsize/textcolor
 as well as ordinary label properties. No tab/browser replacement or event policy
 is added. Native tests switch tabs/reapply CSS and check actual text properties.
+
+# Popup frame correction (0.1.5)
+
+A native editable field's arrow can be flat without making its entire popup flat.
+apply gives native compound menus a separate framed menu_box only when no explicit
+menu_box exists. Styled compound widgets paint their own CSS frame. The unscoped
+CSS-box fallback retains a neutral one-pixel boundary for child-direct keyboard
+popup paths. Native values, callbacks and menu item ownership remain unchanged.

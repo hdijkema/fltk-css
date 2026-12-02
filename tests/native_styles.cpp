@@ -80,6 +80,10 @@ int main()
         check(first->selection_color()==first->color(),"Switching/reapplying theme changes inactive tab fill");
         check(size->menubutton()->box() == FL_FLAT_BOX && size->menubutton()->color() == size->input()->color() &&
               std::string(size->value()) == "13", "Compound input styling changed the value or kept a nested button frame");
+        check(size->menubutton()->menu_box()!=FL_NO_BOX && size->menubutton()->menu_box()!=FL_FLAT_BOX,
+              "Native compound popup retains a frame independently of its arrow");
+        size->menubutton()->menu_box(FL_BORDER_BOX); css.apply(*size);
+        check(size->menubutton()->menu_box()==FL_BORDER_BOX,"Explicit native popup box is preserved");
         window.show();
         bool cancelled = false;
         Fl::add_timeout(.01,cancel_menu,&cancelled);
@@ -98,6 +102,28 @@ int main()
         css.apply_palette("window", "display");
         check(Fl::get_color(FL_FOREGROUND_COLOR) == fl_rgb_color(0xdd,0xee,0xff), "Shared foreground palette");
         display->buffer(nullptr);
+        for(const char* theme : {"light","dark","classic","office"}) {
+            FLTK_Css standard;
+            check(standard.parse(FLTK_Css::theme_source(theme)),"Built-in native theme parses");
+            FLTK_Css::use_flat_scheme(); standard.apply_palette("window","input");
+            Fl_Double_Window sample(500,180);
+            Fl_Css_Input field(standard,20,30,200,32);
+            Fl_Css_Input_Choice combo(standard,240,30,240,32);
+            combo.add("Alpha|Beta"); combo.value("Alpha"); sample.end(); standard.apply(sample);
+            sample.show(); Fl::check();
+            check(combo.css_node().type=="input" && combo.css_style().border_width>=1,"Editable combo uses CSS input styling and a real frame");
+            check(combo.input()->x()-combo.x()==10 && combo.input()->y()-combo.y()==2,"Editable combo keeps stable text/arrow geometry");
+            Fl::focus(combo.input());
+            check(combo.css_node().focused,"Input child focus belongs to the compound field");
+            combo.deactivate(); check(combo.css_node().disabled,"Compound disabled state follows its owner"); combo.activate();
+            bool dismissed=false; Fl::add_timeout(.01,cancel_menu,&dismissed);
+            Fl::e_x=combo.menubutton()->x()+10; Fl::e_y=combo.menubutton()->y()+10;
+            Fl::e_x_root=sample.x_root()+Fl::e_x; Fl::e_y_root=sample.y_root()+Fl::e_y;
+            Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; Fl::e_is_click=1;
+            Fl::handle(FL_PUSH,&sample); Fl::remove_timeout(cancel_menu,&dismissed); Fl::e_state=0;
+            check(dismissed && std::string(combo.value())=="Alpha" && !combo.css_node().pressed,"Compound native popup cancels without value/pressed-state damage");
+            sample.hide();
+        }
         std::cout << "Native CSS contracts passed\n";
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

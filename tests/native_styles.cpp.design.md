@@ -13,3 +13,10 @@ The fixture requires a display and does not qualify other platforms/accessibilit
 The fixture now contains native Fl_Tabs with two actual pages and a native browser.
 It asserts neutral inactive page colors before/after switching and recursive CSS
 reapplication, retained active-tab fill, and projected browser text size/color.
+
+# Compound theme interaction matrix
+
+Each standard theme exercises CSS input/compound frame type, text/arrow layout,
+child focus, disabled state and real native popup cancellation. Existing native
+controls retain values/callbacks. Unstyled native input choices get a separate
+popup frame; an explicit caller menu_box is preserved.

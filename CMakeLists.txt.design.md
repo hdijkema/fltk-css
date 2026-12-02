@@ -22,3 +22,10 @@ consumers retain native FLTK controls and independently verify the updated packa
 
 Version 0.1.4 corrects inactive native tabs and maps browser text properties. No
 public struct/signature or dependency changes. Native tests exercise both contracts.
+
+# Shared standard themes in 0.1.5
+
+Four canonical themes/*.css files are configure dependencies and generate private
+immutable C++ data. fltk_css_themes.cpp provides the public lookup; consumers need
+only the installed header/static or shared target. CSS files also install under
+share/fltk-css/themes. No Qt/resource compiler or runtime asset lookup is required.

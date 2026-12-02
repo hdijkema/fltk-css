@@ -21,7 +21,13 @@ thread_local const FLTK_Css_Style* painting = nullptr;
 void paint_box(int x, int y, int w, int h, Fl_Color fallback)
 {
     if (w <= 0 || h <= 0) return;
-    if (!painting) { fl_color(fallback); fl_rectf(x, y, w, h); return; }
+    if (!painting) {
+        // A native child can open its menu directly from the keyboard, bypassing
+        // the parent's paint scope. Preserve a visible neutral boundary there too.
+        fl_color(fallback); fl_rectf(x,y,w,h);
+        fl_color(fl_color_average(FL_FOREGROUND_COLOR,fallback,.5f));
+        fl_rect(x,y,w,h); return;
+    }
     const auto& s = *painting;
     const int radius = std::min({s.border_radius, w / 2, h / 2});
     const int border = std::min({s.border_width, w / 2, h / 2});
@@ -119,8 +125,11 @@ void apply(Fl_Widget& widget, const FLTK_Css_Style& style)
     if (dynamic_cast<Fl_Tabs*>(widget.parent())) widget.selection_color(style.background);
     // A compound field has one outer frame; keep its native arrow unframed.
     // Editing, menu callbacks and FLTK's internal placement remain unchanged.
-    if (auto* choice = dynamic_cast<Fl_Input_Choice*>(&widget))
+    if (auto* choice = dynamic_cast<Fl_Input_Choice*>(&widget)) {
         choice->menubutton()->box(FL_FLAT_BOX);
+        if (choice->menubutton()->menu_box()==FL_NO_BOX)
+            choice->menubutton()->menu_box(FL_UP_BOX);
+    }
     if (auto* input = dynamic_cast<Fl_Input_*>(&widget)) {
         input->textfont(face);
         input->textsize(style.font_size);

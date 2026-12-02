@@ -70,6 +70,11 @@ public:
     // Calling Fl::scheme/reload_scheme later replaces this optional appearance.
     FLTK_CSS_EXPORT static void use_flat_scheme();
 
+    // Immutable built-in light/dark/classic/office CSS. The library owns the
+    // returned text until unload; append application CSS before parse(). Unknown
+    // names throw std::invalid_argument and never alter an existing stylesheet.
+    FLTK_CSS_EXPORT static const char* theme_source(const std::string& name);
+
 private:
     struct Data;
     std::unique_ptr<Data> data_;

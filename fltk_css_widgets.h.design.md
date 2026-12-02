@@ -13,3 +13,14 @@ guards deletion by native menu callbacks, so that path never touches a deleted
 widget. Other controls retain their ordinary press/release lifetime. Native CSS
 contracts exercise actual menu Space/Escape cancellation, not private state alone.
 All calls are GUI-thread only; no document/storage/translation dependency exists.
+
+# Compound CSS input support (0.1.5)
+
+Fl_Css_Input_Choice is the existing generic wrapper specialized at compile time for
+native Fl_Input_Choice. It retains native input/menu children and callbacks while
+painting one CSS outer border/background/radius, since the base draw hard-codes
+native boxes. Children use stable text/arrow rectangles; child focus counts as
+field focus. The popup event loop has a bounded paint scope, and native child
+keyboard entry retains a neutral framed fallback. Groups redraw both children
+when repainting the full field, avoiding partial-damage erasure. Ownership and
+stylesheet lifetime remain the existing FLTK contracts. No widget registry exists.
