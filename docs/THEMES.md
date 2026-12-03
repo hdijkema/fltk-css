@@ -50,9 +50,9 @@ for native dropdown/context menus, including menus created later. Override the
 global menu rule in user CSS (0..32px); missing/initial uses four. This is a FLTK
 extension, not general CSS layout padding. The setting is process-wide.
 
-Horizontal menu margins remain native: FLTK fixes menubar title padding at 16px
-total and calculates popup text/check/arrow/shortcut margins internally. No fake
-label spaces or border inflation change drawing independently of hit testing.
+Menubar title padding remains fixed at 16px total. Starting with 0.3.0, popup
+gutters use measured native box insets; text/check/arrow/shortcut layout still
+belongs to FLTK. No fake label spaces change drawing independently of hit testing.
 Version 0.2.0 grows the public style value; rebuild dependent binaries.
 
 ## Popup gutters and native selection colors
