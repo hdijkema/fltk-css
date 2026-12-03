@@ -106,6 +106,7 @@ int main()
             FLTK_Css standard;
             check(standard.parse(FLTK_Css::theme_source(theme)),"Built-in native theme parses");
             FLTK_Css::use_flat_scheme(); standard.apply_palette("window","input");
+            check(Fl::menu_linespacing()==10,"Standard themes apply comfortable native menu spacing");
             Fl_Double_Window sample(500,180);
             Fl_Css_Input field(standard,20,30,200,32);
             Fl_Css_Input_Choice combo(standard,240,30,240,32);

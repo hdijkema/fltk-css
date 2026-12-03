@@ -33,6 +33,8 @@ struct FLTK_Css_Style
     bool italic = false;
     int border_width = 0;
     int border_radius = 0;
+    // FLTK extension: extra pixels per menu row, applied process-wide by apply_palette.
+    int menu_line_spacing = 4;
 };
 
 // A failed load keeps the previous stylesheet. Use on the FLTK UI thread.
@@ -57,7 +59,8 @@ public:
     // Apply one explicit selector type to one widget; no recursive child styling.
     FLTK_CSS_EXPORT void apply(Fl_Widget&, const char* type) const;
     // Update the shared FLTK palette and tooltip colors from two CSS node types.
-    // This affects native menus and dialogs created later. Call on the GUI thread.
+    // Also apply menu-line-spacing from the global menu selector. This affects native
+    // menus/dialogs created later; the last active palette wins. Call on the GUI thread.
     FLTK_CSS_EXPORT void apply_palette(const char* window_type = "window",
                                        const char* field_type = "input") const;
 

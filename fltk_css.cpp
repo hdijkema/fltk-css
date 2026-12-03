@@ -99,7 +99,7 @@ Fl_Color color(const std::string& value)
     throw std::runtime_error("Unsupported color: " + value);
 }
 
-enum Property { Background, Color, BorderColor, SelectionColor, Family, Size, Weight, Slant, Width, Radius, PropertyCount };
+enum Property { Background, Color, BorderColor, SelectionColor, Family, Size, Weight, Slant, Width, Radius, MenuLineSpacing, PropertyCount };
 struct Declaration { Property property; std::string value; bool important = false; };
 
 void copy_property(FLTK_Css_Style& to, const FLTK_Css_Style& from, Property p)
@@ -115,6 +115,7 @@ void copy_property(FLTK_Css_Style& to, const FLTK_Css_Style& from, Property p)
     case Slant: to.italic = from.italic; break;
     case Width: to.border_width = from.border_width; break;
     case Radius: to.border_radius = from.border_radius; break;
+    case MenuLineSpacing: to.menu_line_spacing = from.menu_line_spacing; break;
     default: break;
     }
 }
@@ -135,6 +136,7 @@ void apply_declaration(FLTK_Css_Style& style, const Declaration& declaration, co
     case Size: style.font_size = length(value, 1, 256, true); break;
     case Width: style.border_width = length(value, 0, 32); break;
     case Radius: style.border_radius = length(value, 0, 256); break;
+    case MenuLineSpacing: style.menu_line_spacing = length(value, 0, 32); break;
     case Family:
         for (const auto& family : split(value, ',')) {
             if (family.empty()) throw std::runtime_error("Empty font family");
@@ -168,7 +170,7 @@ std::vector<Declaration> declarations(const std::string& body)
         {"background", Background}, {"background-color", Background}, {"color", Color},
         {"border-color", BorderColor}, {"selection-color", SelectionColor}, {"font-family", Family},
         {"font-size", Size}, {"font-weight", Weight}, {"font-style", Slant},
-        {"border-width", Width}, {"border-radius", Radius}};
+        {"border-width", Width}, {"border-radius", Radius}, {"menu-line-spacing", MenuLineSpacing}};
     std::vector<Declaration> result;
     for (const auto& item : split(body, ';')) {
         if (item.empty()) continue;

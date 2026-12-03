@@ -242,3 +242,7 @@ dark (VS Code Dark Modern inspired), classic and office (Fluent inspired).
 Use `FLTK_Css::theme_source(name)` and append application/user overlays. The
 CSS-aware editable field is `Fl_Css_Input_Choice`, with one explicit field frame
 and native editing/menu behavior. See [standard themes](docs/THEMES.md).
+
+Standard themes provide roomier native menu rows through
+`menu { menu-line-spacing: 10px; }`, activated by `apply_palette()`.
+See [theme metrics](docs/THEMES.md). Rebuild dependent binaries for 0.2.0.

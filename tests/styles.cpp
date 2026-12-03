@@ -15,6 +15,15 @@ void check(bool condition, const char* message)
 int main(int argc, char** argv)
 {
     FLTK_Css css;
+    FLTK_Css_Node menu; menu.type="menu";
+    check(css.style(menu).menu_line_spacing==4,"An unthemed menu retains native spacing");
+    check(css.parse("menu { menu-line-spacing: 8px; } menu { menu-line-spacing: 10px; }"),"Menu spacing parses");
+    check(css.style(menu).menu_line_spacing==10,"Later menu spacing overrides earlier rules");
+    check(!css.parse("menu { menu-line-spacing: -1px; }"),"Negative menu spacing is rejected");
+    check(css.style(menu).menu_line_spacing==10,"Failed spacing parse preserves the last theme");
+    check(!css.parse("menu { menu-line-spacing: 33px; }"),"Excessive menu spacing is rejected");
+    check(css.parse("menu { menu-line-spacing: initial; }"),"Native spacing can be restored explicitly");
+    check(css.style(menu).menu_line_spacing==4,"Initial spacing is native FLTK's four pixels");
     FLTK_Css_Node root;
     root.type = "window";
     root.classes = {"app"};

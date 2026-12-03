@@ -10,6 +10,8 @@
 int main() {
     FLTK_Css standard;
     if(!standard.parse(FLTK_Css::theme_source("office"))) return 10;
+    standard.apply_palette();
+    if(Fl::menu_linespacing()!=10) return 11;
     Fl_Css_Input_Choice choice(standard,0,0,180,32); choice.value("Editable");
 
     FLTK_Css::use_flat_scheme();

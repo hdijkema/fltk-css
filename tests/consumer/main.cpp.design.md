@@ -16,3 +16,6 @@ standalone tri-state header. It uses synthetic widget ownership only.
 
 The installed SDK smoke consumer parses the Office standard source and constructs
 an editable CSS choice without a source-tree dependency or runtime CSS file.
+
+The Office palette activates native ten-pixel menu spacing through installed
+headers/exports, proving the 0.2.0 public style and library are built together.

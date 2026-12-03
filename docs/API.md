@@ -324,3 +324,12 @@ In 0.1.4 browser identifies Fl_Browser_ subclasses and textfont/textsize/textcol
 follow resolved CSS. Fl_Tabs retains its selection-color for the active tab; child
 pages use their resolved background as selection_color because that property paints
 the inactive tab in native FLTK. Selection accents for fields/lists remain intact.
+
+### Menu metric extension (0.2.0)
+
+`menu-line-spacing: 0..32px` resolves to `FLTK_Css_Style::menu_line_spacing`
+(default 4, non-inherited except explicit inherit). `apply_palette()` reads the
+global menu selector and sets native `Fl::menu_linespacing`; standard themes use
+10. A successful parse alone has no native side effect. This is process-wide
+GUI-thread policy and does not provide horizontal padding. Rebuild consumers
+after upgrading from 0.1.x because the public style value has grown.

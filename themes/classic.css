@@ -8,7 +8,7 @@ button:disabled { color: #777777; border-color: #b0b0b0; }
 input { background: #ffffff; color: #202020; border: 1px solid #808080; border-radius: 0px; }
 input:focus { border-color: #235baa; }
 input:disabled { background: #eeeeee; color: #777777; border-color: #aaaaaa; }
-menu { background: #eeeeee; color: #202020; border: 1px solid #808080; }
+menu { menu-line-spacing: 10px; background: #eeeeee; color: #202020; border: 1px solid #808080; }
 tree, browser, editor, display, table, cell { background: #ffffff; color: #202020; }
 editor, display { font-family: monospace; }
 header { background: #d8d8d8; color: #202020; }

@@ -105,3 +105,11 @@ and retained CSS state; the Typelior captures verify appearance in both palettes
 Inactive Fl_Tabs headers use child selection_color, so the adapter maps tab-page
 chrome to the page background. Browsers receive their native text properties and
 a distinct browser selector. Native tests exercise switching and repeated apply.
+
+## Menu metrics
+
+The parser stores menu-line-spacing in the resolved style (native default 4px).
+apply_palette resolves menu independently of window/field roles and updates
+Fl::menu_linespacing on the GUI thread. All four canonical themes request 10px.
+A plain parse/style/apply does not mutate this global metric. Last applied palette
+wins across windows. Rebuild consumers of the enlarged 0.2.0 style value.

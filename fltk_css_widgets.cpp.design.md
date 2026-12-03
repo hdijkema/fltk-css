@@ -33,3 +33,9 @@ apply gives native compound menus a separate framed menu_box only when no explic
 menu_box exists. Styled compound widgets paint their own CSS frame. The unscoped
 CSS-box fallback retains a neutral one-pixel boundary for child-direct keyboard
 popup paths. Native values, callbacks and menu item ownership remain unchanged.
+
+apply_palette also resolves the global menu selector and applies its
+menu_line_spacing through the native FLTK API. This is process-wide state on the
+GUI thread; the last active palette wins. Parsing and ordinary widget application
+remain free of this global geometry side effect. Existing font sizes, horizontal
+insets, shortcut/check/submenu placement and native hit testing are unchanged.

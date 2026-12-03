@@ -20,3 +20,6 @@ Each standard theme exercises CSS input/compound frame type, text/arrow layout,
 child focus, disabled state and real native popup cancellation. Existing native
 controls retain values/callbacks. Unstyled native input choices get a separate
 popup frame; an explicit caller menu_box is preserved.
+
+Each standard theme must activate ten pixels of native extra menu line spacing;
+its existing real compound popup must still open and cancel normally.

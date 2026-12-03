@@ -247,6 +247,9 @@ void FLTK_Css::apply_palette(const char* window_type, const char* field_type) co
     const auto window = style(node);
     node.type = field_type;
     const auto field = style(node);
+    node.type = "menu";
+    const auto menu = style(node);
+    Fl::menu_linespacing(menu.menu_line_spacing);
     unsigned char r, g, b;
     Fl::get_color(window.background, r, g, b);
     Fl::background(r, g, b);

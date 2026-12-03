@@ -17,3 +17,6 @@ standalone tri-state header. It uses synthetic widget ownership only.
 
 The installed consumer requires 0.1.5 and instantiates the public editable CSS
 choice plus standard-theme lookup, proving the new header and library match.
+
+The installed consumer now requires 0.2.0 and verifies menu metrics from the
+installed embedded theme/header/library combination.

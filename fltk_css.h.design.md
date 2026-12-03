@@ -22,3 +22,12 @@ Static theme_source(name) returns a borrowed immutable light/dark/classic/office
 CSS string valid until library unload, or throws invalid_argument for an unknown
 name. It does not parse, mutate palette or select a global FLTK scheme. Compose
 with application/user CSS, parse atomically, then apply palette/scheme explicitly.
+
+## Native menu spacing (0.2.0)
+
+FLTK_Css_Style adds menu_line_spacing (default 4). CSS menu-line-spacing accepts
+0..32 logical pixels; standard themes specify 10. Only apply_palette applies the
+global menu selector through Fl::menu_linespacing, so inspecting/styling a child
+menu does not change all menus. Theme switching resets the metric explicitly.
+The public style value has grown: rebuild dependent binaries for 0.2.0; this is
+source-compatible but not an ABI-compatible substitution for 0.1.x.

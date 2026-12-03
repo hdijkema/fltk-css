@@ -29,3 +29,7 @@ Four canonical themes/*.css files are configure dependencies and generate privat
 immutable C++ data. fltk_css_themes.cpp provides the public lookup; consumers need
 only the installed header/static or shared target. CSS files also install under
 share/fltk-css/themes. No Qt/resource compiler or runtime asset lookup is required.
+
+Version 0.2.0 introduces a larger public FLTK_Css_Style value for native menu
+spacing. Consumers must rebuild; the installed SDK smoke checks that the new
+header, library and embedded themes agree.

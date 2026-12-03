@@ -41,3 +41,16 @@ Application overlays supply SQL syntax, document canvas, cell statuses and icons
 They should not copy the whole base theme. Append user CSS last; a failed parse
 leaves the previous stylesheet intact. Source edits require rebuilding embedded
 defaults; loading an external edited CSS file requires no rebuild.
+
+## Menu spacing
+
+All four themes use `menu { menu-line-spacing: 10px; }`: ten additional logical
+pixels per row, compared with FLTK's default four. `apply_palette()` activates it
+for native dropdown/context menus, including menus created later. Override the
+global menu rule in user CSS (0..32px); missing/initial uses four. This is a FLTK
+extension, not general CSS layout padding. The setting is process-wide.
+
+Horizontal menu margins remain native: FLTK fixes menubar title padding at 16px
+total and calculates popup text/check/arrow/shortcut margins internally. No fake
+label spaces or border inflation change drawing independently of hit testing.
+Version 0.2.0 grows the public style value; rebuild dependent binaries.

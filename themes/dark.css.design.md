@@ -5,3 +5,6 @@ CMake; installed CSS and compiled source contain identical theme text. Normal,
 focus and disabled states retain explicit field borders; standard theme tests
 measure field/text contrast. Application-specific SQL/icons/document colors belong
 in application overlays. See ../docs/THEMES.md for roles, references and usage.
+
+Menus specify 10px of additional native line spacing. apply_palette activates
+this global metric without changing fonts or horizontal FLTK geometry.
