@@ -67,3 +67,11 @@ Native tabs use selection_color as a surface, not list-selection fill. Canonical
 themes now declare a neutral tabs selection-color explicitly, preserving custom
 stylesheet choices. Light selection blue is darker and dark uses a muted VS Code
 blue so native fl_contrast chooses readable tree/list text; tests require 4.5:1.
+
+## Native menubar join, 0.3.2
+
+apply_menu_defaults changes only a native Fl_Menu_Bar's default FL_UP_BOX into
+FL_FLAT_BOX. FLTK calculates its separate active title window with box_dy()+1;
+the raised box adds an unnecessary two-pixel gap above the pulldown. The flat
+bar keeps just FLTK's one-pixel seam. The pulldown's independent menu_box retains
+its border and internal item padding. Explicit custom bar boxes are preserved.

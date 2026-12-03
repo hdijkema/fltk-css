@@ -40,3 +40,5 @@ consumer tests cover the exported function and its actual inset.
 
 Version 0.3.1 corrects internal row padding without changing public structures.
 Source native tests and an installed consumer verify the shared menu helper.
+
+Version 0.3.2 corrects the native menubar join without public API/ABI changes.

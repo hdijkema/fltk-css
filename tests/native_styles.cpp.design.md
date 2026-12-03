@@ -35,3 +35,9 @@ hover a row before capturing its pixels, and require selection fill at both
 internal padding edges in all four themes. Right-edge clicks must select the
 correct item. Readonly caller arrays exercise copy-on-write, retained selection,
 labels, shortcut/check flags, idempotent application and zero-padding restoration.
+
+An actual menubar opens a native title and pulldown in each standard palette.
+The fixture measures their screen-relative edges, requires the pulldown at the
+bar's bottom with only the native one-pixel seam, and selects its first command.
+A bounded Escape timer prevents a missed synthetic click from blocking the suite.
+The default raised-box geometry fails the seam assertion (three pixels).

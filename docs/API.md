@@ -354,3 +354,7 @@ external submenu-pointer tables and ownerless/OS popup menus are not rewritten.
 Palette registration reserves FL_FREE_LABELTYPE alongside the three CSS boxtypes;
 its callbacks use the owned active palette and retain no sheet/widget pointer.
 GUI-thread only, last active palette wins.
+
+Since 0.3.2, apply_menu_defaults also replaces a native Fl_Menu_Bar default
+FL_UP_BOX with FL_FLAT_BOX to remove raised-box spacing above its pulldown.
+Custom explicit bar boxes are preserved; the popup keeps its own framed menu_box.

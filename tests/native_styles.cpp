@@ -1,6 +1,8 @@
 #include "fltk_css_widgets.h"
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Menu_Button.H>
+#include <FL/Fl_Menu_Bar.H>
+#include <FL/Fl_Menu_Window.H>
 #include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Text_Display.H>
 #include <FL/Fl_Text_Buffer.H>
@@ -66,6 +68,32 @@ void probe_menu(void* context)
     } else {
         Fl::e_keysym=FL_Escape; Fl::handle(FL_KEYDOWN,popup);
     }
+}
+struct BarProbe {
+    Fl_Menu_Bar* bar;
+    int gap=-1, anchor=-1;
+};
+// Inspect only native menu windows created by our fixture, then choose its first
+// command. This qualifies the real title-to-popup join, not just box properties.
+void probe_bar(void* context)
+{
+    auto& probe=*static_cast<BarProbe*>(context);
+    Fl_Window* title=nullptr;
+    Fl_Window* dropdown=nullptr;
+    const int bottom=probe.bar->window()->y_root()+probe.bar->y()+probe.bar->h();
+    for(auto* window=Fl::first_window();window;window=Fl::next_window(window)) {
+        if(!window->shown() || !dynamic_cast<Fl_Menu_Window*>(window) || window->w()>=probe.bar->w()) continue;
+        if(window->y_root()>=bottom && window->h()>probe.bar->h()) dropdown=window;
+        else if(window->y_root()<bottom && window->y_root()+window->h()<=bottom) title=window;
+    }
+    if(!title || !dropdown) return;
+    probe.gap=dropdown->y_root()-(title->y_root()+title->h());
+    probe.anchor=dropdown->y_root()-bottom;
+    Fl::e_x=dropdown->w()-5; Fl::e_y=15;
+    Fl::e_x_root=dropdown->x_root()+Fl::e_x; Fl::e_y_root=dropdown->y_root()+Fl::e_y;
+    Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; Fl::e_is_click=1;
+    dropdown->handle(FL_PUSH);
+    Fl::e_state=0; Fl::e_is_click=0; dropdown->handle(FL_RELEASE);
 }
 int main()
 {
@@ -155,6 +183,8 @@ int main()
             Fl_Css_Input field(standard,20,30,200,32);
             Fl_Css_Input_Choice combo(standard,240,30,240,32);
             Fl_Menu_Button popup(20,80,200,28,"Popup");
+            Fl_Menu_Bar bar(10,125,470,28);
+            bar.add("View/First"); bar.add("View/Second");
             popup.box(FL_NO_BOX);
             popup.add("First",FL_CTRL+'f',nullptr);
             popup.add("Checked",0,nullptr,nullptr,FL_MENU_TOGGLE|FL_MENU_VALUE);
@@ -199,6 +229,15 @@ int main()
             check(padded.height-baseline.height==2,"Horizontal padding does not enlarge top/bottom gutters");
             check(padded.filled,"Hovered row includes both internal horizontal padding areas");
             check(std::string(popup.menu()[0].label())=="First" && popup.menu()[1].value(),"Padding keeps labels, shortcuts and check state intact");
+            BarProbe join{&bar};
+            Fl::e_x=bar.x()+20; Fl::e_y=bar.y()+12;
+            Fl::e_x_root=sample.x_root()+Fl::e_x; Fl::e_y_root=sample.y_root()+Fl::e_y;
+            Fl::add_timeout(.02,probe_bar,&join);
+            bool bar_timeout=false; Fl::add_timeout(.3,cancel_menu,&bar_timeout);
+            bar.play_menu(bar.menu());
+            Fl::remove_timeout(probe_bar,&join); Fl::remove_timeout(cancel_menu,&bar_timeout);
+            check(join.anchor==0 && join.gap==1,"Native pulldown meets the bar at its one-pixel seam, without raised-box spacing");
+            check(bar.mvalue()==bar.menu()+1,"Menubar command remains clickable after styling");
             static const Fl_Menu_Item readonly[] = {
                 {"Immutable first",FL_CTRL+'i',nullptr,nullptr,0},
                 {"Immutable checked",0,nullptr,nullptr,FL_MENU_TOGGLE|FL_MENU_VALUE},

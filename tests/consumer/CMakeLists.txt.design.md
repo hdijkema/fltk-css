@@ -24,3 +24,5 @@ installed embedded theme/header/library combination.
 The installed smoke now requires 0.3.0 for the exported late-menu helper.
 
 The installed smoke requires 0.3.1 for internal menu-row padding.
+
+The installed smoke requires 0.3.2, including flat native menubar defaults.

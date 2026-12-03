@@ -128,3 +128,7 @@ CSS is not currently an enable/disable switch. Native properties/palette and the
 optional flat scheme are mutations, while CSS wrappers paint through their
 stylesheet. A future true native mode must avoid these paths at startup or restore
 the original state before live switching. Selecting Classic still applies CSS.
+
+Native menubar owners use flat default bar geometry since 0.3.2. The independent
+popup frame and padded labels remain unchanged. Actual title/pulldown window
+edges and command activation are qualified in all four palettes.

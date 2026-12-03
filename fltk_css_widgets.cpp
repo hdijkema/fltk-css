@@ -2,6 +2,7 @@
 #include <FL/fl_draw.H>
 #include <FL/Fl_Text_Editor.H>
 #include <FL/Fl_Menu_.H>
+#include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_Input_Choice.H>
 #include <FL/Fl_Tree.H>
 #include <FL/Fl_Table.H>
@@ -333,6 +334,10 @@ void FLTK_Css::apply_palette(const char* window_type, const char* field_type) co
 // the popup frame stays thin and native highlights include the added space.
 void FLTK_Css::apply_menu_defaults(Fl_Menu_& menu)
 {
+    // Native menubar titles use box_dy()+1 as their gap above a pulldown.
+    // A flat bar removes the raised-box inset; the popup keeps its own frame.
+    if(dynamic_cast<Fl_Menu_Bar*>(&menu) && menu.box()==FL_UP_BOX)
+        menu.box(FL_FLAT_BOX);
     const auto box = menu.menu_box();
     if (box==FL_NO_BOX || box==FL_UP_BOX || box==menu_box || box==fltk_css_detail::box_type(false))
         menu.menu_box(active_menu.menu_horizontal_padding ? menu_box : FL_UP_BOX);
