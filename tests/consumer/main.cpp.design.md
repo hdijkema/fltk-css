@@ -22,3 +22,7 @@ headers/exports, proving the 0.2.0 public style and library are built together.
 
 The installed late-menu entry must link and provide a native 10px popup inset
 (eight extra plus the native two), using matching 0.3.0 headers/library.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

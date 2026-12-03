@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: LGPL-2.0-only WITH FLTK-exception
 #include <fltk_css.h>
 #include <fltk_css_widgets.h>
 #include <fltk_tristate_check_button.h>

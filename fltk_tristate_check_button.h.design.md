@@ -26,3 +26,7 @@ translated labels/tooltips/legends. No OS accessibility/cross-platform parity is
 claimed from Windows synthetic event tests. Tests cover setters, all cycles,
 notification counts, drag/hide cancellation, disabled/silent activation; an installed
 consumer qualifies the exported header and native CSS mapping.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

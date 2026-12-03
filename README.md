@@ -177,7 +177,7 @@ surface, then exits. A working graphical session is required. The CTest suite
 checks parsing, cascade, inheritance, selector ancestry, states, error recovery
 and both theme files without opening a window.
 
-Licensed under LGPL 2.1; see [LICENSE](LICENSE). FLTK retains its own license
+Licensed under LGPL 2.0 + FLTK exception; see [LICENSE](LICENSE). FLTK retains its own license
 and linking exception: see the fetched source's `COPYING` file.
 
 ## Release versions
@@ -250,3 +250,12 @@ See [theme metrics](docs/THEMES.md). Rebuild dependent binaries for 0.2.0.
 Native menu owners can use apply_menu_defaults for measured popup gutters.
 Standard themes also separate active tab surfaces from readable list-selection
 colors; see docs/THEMES.md. The library now reserves three boxtype slots.
+
+## Project license
+
+Original project code is licensed under **LGPL-2.0-only WITH FLTK-exception**, matching
+FLTK's LGPL version 2 plus its exception. See [LICENSE](LICENSE) for the full
+grant and [licensing scope](docs/LICENSING.md) for third-party boundaries.
+
+fltk-css is based in part on the work of the
+[FLTK project](https://www.fltk.org/).
