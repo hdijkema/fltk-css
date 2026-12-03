@@ -24,6 +24,10 @@ int main(int argc, char** argv)
     check(!css.parse("menu { menu-line-spacing: 33px; }"),"Excessive menu spacing is rejected");
     check(css.parse("menu { menu-line-spacing: initial; }"),"Native spacing can be restored explicitly");
     check(css.style(menu).menu_line_spacing==4,"Initial spacing is native FLTK's four pixels");
+    check(css.parse("menu { menu-horizontal-padding: 8px; }"),"Horizontal menu padding parses");
+    check(css.style(menu).menu_horizontal_padding==8,"Horizontal padding is retained");
+    check(!css.parse("menu { menu-horizontal-padding: -1px; }"),"Negative menu padding is rejected");
+    check(css.style(menu).menu_horizontal_padding==8,"Invalid padding keeps the previous theme");
     FLTK_Css_Node root;
     root.type = "window";
     root.classes = {"app"};
@@ -132,6 +136,14 @@ int main(int argc, char** argv)
     };
     for(const char* theme : {"light","dark","classic","office"}) {
         check(css.parse(FLTK_Css::theme_source(theme)),"Standard theme parses");
+        FLTK_Css_Node tabs; tabs.type="tabs";
+        check(css.style(tabs).selection_color==css.style(root).background,"Native active tabs use the window surface instead of the text-selection accent");
+        FLTK_Css_Node tree; tree.type="tree";
+        const auto tree_style=css.style(tree);
+        const auto selected_text=fl_contrast(tree_style.color,tree_style.selection_color);
+        check(contrast(selected_text,tree_style.selection_color)>=4.5,"Native selected tree text has readable contrast");
+        if(std::string(theme)=="light" || std::string(theme)=="office" || std::string(theme)=="classic")
+            check(Fl::get_color(selected_text)==Fl::get_color(FL_WHITE),"Light desktop themes use white selection text on blue");
         FLTK_Css_Node field; field.type="input";
         check(css.style(field).border_width>=1,"Standard theme keeps a visible field boundary");
         check(contrast(css.style(field).border_color,css.style(field).background)>=3,"Standard field boundary has measurable contrast");

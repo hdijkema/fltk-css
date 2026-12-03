@@ -113,3 +113,16 @@ apply_palette resolves menu independently of window/field roles and updates
 Fl::menu_linespacing on the GUI thread. All four canonical themes request 10px.
 A plain parse/style/apply does not mutate this global metric. Last applied palette
 wins across windows. Rebuild consumers of the enlarged 0.2.0 style value.
+
+## Popup geometry and CSS scope
+
+The active palette owns a copy of the global menu role. Its dedicated native
+boxtype communicates extra real insets to FLTK measurement, drawing and hit
+testing; native menu checks/shortcuts/submenus remain untouched. Late menu owners
+opt in through apply_menu_defaults. This introduces no menu/widget registry or
+FLTK source patch. The three reserved boxtypes are documented in API.md.
+
+CSS is not currently an enable/disable switch. Native properties/palette and the
+optional flat scheme are mutations, while CSS wrappers paint through their
+stylesheet. A future true native mode must avoid these paths at startup or restore
+the original state before live switching. Selecting Classic still applies CSS.

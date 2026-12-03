@@ -241,7 +241,7 @@ Unsupported syntax/properties report errors. There is no CSS layout,
 padding/margin, alpha, gradients, animation, variables, nesting or web-font
 loading. Controls use native content insets of 10 logical pixels horizontally
 and 7 vertically; labels have no inset. Rounded backgrounds do not clip
-children. The library reserves `FL_FREE_BOXTYPE` and `FL_FREE_BOXTYPE + 1`.
+children. The library reserves `FL_FREE_BOXTYPE`, `FL_FREE_BOXTYPE + 1` and `FL_FREE_BOXTYPE + 2`.
 
 `BUILD_SHARED_LIBS` selects shared/static linkage.
 `FLTK_CSS_FETCH_FLTK=OFF` requires an installed FLTK package.
@@ -333,3 +333,19 @@ global menu selector and sets native `Fl::menu_linespacing`; standard themes use
 10. A successful parse alone has no native side effect. This is process-wide
 GUI-thread policy and does not provide horizontal padding. Rebuild consumers
 after upgrading from 0.1.x because the public style value has grown.
+
+### Native popup margins (0.3.0)
+
+`menu-horizontal-padding: 0..24px` adds outer content space to native menu owners
+(default zero, standard themes eight). apply_palette copies the global menu style
+and registers FL_FREE_BOXTYPE+2 with 2+padding insets. FLTK uses this same metric
+for width, height, hits, checks, arrows and shortcut columns. Its outer top/bottom
+gutter grows too; per-row spacing is still menu-line-spacing.
+
+`FLTK_Css::apply_menu_defaults(Fl_Menu_&)` applies active global menu font/colors
+and default popup geometry on the GUI thread. It changes no labels, shortcuts,
+callbacks, userdata or values, and retains no widget/sheet pointer. Use it for
+late context menus after apply_palette; ordinary apply and CSS wrappers already
+use it. Non-default explicit menu boxes are preserved. Ownerless native popup
+and OS menu paths retain native geometry. The library now reserves the first
+three FL_FREE_BOXTYPE slots. Rebuild consumers for the new style/API.

@@ -20,3 +20,5 @@ choice plus standard-theme lookup, proving the new header and library match.
 
 The installed consumer now requires 0.2.0 and verifies menu metrics from the
 installed embedded theme/header/library combination.
+
+The installed smoke now requires 0.3.0 for the exported late-menu helper.

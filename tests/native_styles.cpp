@@ -23,6 +23,29 @@ void cancel_menu(void* context) {
     const int key = Fl::e_keysym; Fl::e_keysym = FL_Escape;
     Fl::handle(FL_KEYDOWN,menu); Fl::e_keysym = key;
 }
+struct MenuProbe {
+    int width=0, height=0, row_height=0, inset=0;
+    bool click=false;
+};
+// Measure/click only the fixture's grabbed popup, including its right-side hit area.
+void probe_menu(void* context)
+{
+    auto& probe=*static_cast<MenuProbe*>(context);
+    auto* popup=Fl::grab();
+    if(!popup) { Fl::add_timeout(.01,probe_menu,context); return; }
+    probe.width=popup->w(); probe.height=popup->h();
+    if(probe.click) {
+        Fl::e_x=popup->w()-probe.inset-2;
+        Fl::e_y=probe.inset+1+probe.row_height/2;
+        Fl::e_x_root=popup->x_root()+Fl::e_x; Fl::e_y_root=popup->y_root()+Fl::e_y;
+        Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; Fl::e_is_click=1;
+        popup->handle(FL_PUSH);
+        Fl::e_state=0; Fl::e_is_click=0;
+        popup->handle(FL_RELEASE);
+    } else {
+        Fl::e_keysym=FL_Escape; Fl::handle(FL_KEYDOWN,popup);
+    }
+}
 int main()
 {
     try {
@@ -110,6 +133,11 @@ int main()
             Fl_Double_Window sample(500,180);
             Fl_Css_Input field(standard,20,30,200,32);
             Fl_Css_Input_Choice combo(standard,240,30,240,32);
+            Fl_Menu_Button popup(20,80,200,28,"Popup");
+            popup.box(FL_NO_BOX);
+            popup.add("First",FL_CTRL+'f',nullptr);
+            popup.add("Checked",0,nullptr,nullptr,FL_MENU_TOGGLE|FL_MENU_VALUE);
+            popup.add("More/Leaf");
             combo.add("Alpha|Beta"); combo.value("Alpha"); sample.end(); standard.apply(sample);
             sample.show(); Fl::check();
             check(combo.css_node().type=="input" && combo.css_style().border_width>=1,"Editable combo uses CSS input styling and a real frame");
@@ -123,6 +151,27 @@ int main()
             Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; Fl::e_is_click=1;
             Fl::handle(FL_PUSH,&sample); Fl::remove_timeout(cancel_menu,&dismissed); Fl::e_state=0;
             check(dismissed && std::string(combo.value())=="Alpha" && !combo.css_node().pressed,"Compound native popup cancels without value/pressed-state damage");
+            popup.menu_box(FL_BORDER_BOX);
+            MenuProbe baseline;
+            Fl::add_timeout(.01,probe_menu,&baseline);
+            check(!popup.popup(),"Baseline native popup cancels");
+            Fl::remove_timeout(probe_menu,&baseline);
+            popup.menu_box(FL_NO_BOX); FLTK_Css::apply_menu_defaults(popup);
+            int measured_height=0; popup.menu()[0].measure(&measured_height,&popup);
+            MenuProbe padded;
+            padded.inset=Fl::box_dx(popup.menu_box());
+            padded.row_height=measured_height+Fl::menu_linespacing(); padded.click=true;
+            Fl::add_timeout(.01,probe_menu,&padded);
+            bool click_timeout=false;
+            Fl::add_timeout(.25,cancel_menu,&click_timeout);
+            const auto* chosen=popup.popup();
+            Fl::remove_timeout(probe_menu,&padded);
+            Fl::remove_timeout(cancel_menu,&click_timeout);
+            check(chosen==popup.menu(),"Right-side mouse hit still selects the first native menu row");
+            check(padded.inset==10 && padded.width-baseline.width==2*(padded.inset-Fl::box_dx(FL_BORDER_BOX)),
+                  "Native menu measurement includes both extra horizontal margins");
+            check(padded.height-baseline.height==padded.width-baseline.width,"Native popup outer insets stay synchronized on all edges");
+            check(std::string(popup.menu()[0].label())=="First" && popup.menu()[1].value(),"Padding keeps labels, shortcuts and check state intact");
             sample.hide();
         }
         std::cout << "Native CSS contracts passed\n";

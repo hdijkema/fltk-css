@@ -129,7 +129,9 @@ public:
             }();
             fltk_css_detail::Paint_Scope popup_scope(popup_style);
             if constexpr (std::is_base_of_v<Fl_Input_Choice, Base>)
-                this->menubutton()->menu_box(fltk_css_detail::box_type(false));
+                FLTK_Css::apply_menu_defaults(*this->menubutton());
+            else
+                FLTK_Css::apply_menu_defaults(*this);
             const int handled = Base::handle(event);
             if (!alive.deleted() && pressed_) { pressed_ = false; this->redraw(); }
             return (event == FL_ENTER || event == FL_LEAVE) ? 1 : handled;
@@ -153,7 +155,6 @@ protected:
             fltk_css_detail::apply(*this->menubutton(),menu_style);
             this->input()->box(FL_FLAT_BOX);
             this->menubutton()->box(FL_FLAT_BOX);
-            this->menubutton()->menu_box(fltk_css_detail::box_type(false));
             this->draw_box(this->box(),this->color());
             const int border=(std::max)(1,style.border_width);
             fl_push_clip(this->x()+border,this->y()+border,(std::max)(1,this->w()-2*border),(std::max)(1,this->h()-2*border));

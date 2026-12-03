@@ -7,3 +7,7 @@ certification. Unknown standard names fail explicitly without replacing a sheet.
 
 Menu-spacing contracts cover native defaults, cascade override, explicit initial
 and rejection of out-of-range values without replacing the prior stylesheet.
+
+Additional cases validate horizontal padding bounds/atomicity, neutral native
+active tab surfaces and the actual FLTK-selected tree foreground contrast for all
+standard themes. Light/Office/classic require white text on blue.

@@ -33,3 +33,7 @@ share/fltk-css/themes. No Qt/resource compiler or runtime asset lookup is requir
 Version 0.2.0 introduces a larger public FLTK_Css_Style value for native menu
 spacing. Consumers must rebuild; the installed SDK smoke checks that the new
 header, library and embedded themes agree.
+
+Version 0.3.0 exports late-menu styling and extends the public menu metric value.
+Consumers must rebuild against matching headers/library; native/source and installed
+consumer tests cover the exported function and its actual inset.

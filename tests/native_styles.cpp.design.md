@@ -23,3 +23,9 @@ popup frame; an explicit caller menu_box is preserved.
 
 Each standard theme must activate ten pixels of native extra menu line spacing;
 its existing real compound popup must still open and cancel normally.
+
+The menu fixture compares native popup dimensions before/after real insets, then
+uses a direct event on its own grabbed window to select a row from the right-side
+hit region. Labels/check state remain intact. A bounded Escape watchdog prevents
+failed synthetic clicks from hanging the suite. This bypasses global mouse
+routing after a canceled synthetic owner press; it does not send desktop input.

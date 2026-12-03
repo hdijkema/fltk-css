@@ -54,3 +54,18 @@ Horizontal menu margins remain native: FLTK fixes menubar title padding at 16px
 total and calculates popup text/check/arrow/shortcut margins internally. No fake
 label spaces or border inflation change drawing independently of hit testing.
 Version 0.2.0 grows the public style value; rebuild dependent binaries.
+
+## Popup gutters and native selection colors
+
+In 0.3.0 standard menus add eight logical pixels per horizontal edge through
+menu-horizontal-padding. This uses a dedicated measured native box; its outer
+top/bottom gutter grows too, while the ten-pixel extra row metric is independent.
+Late owner-based context menus call apply_menu_defaults. Ownerless/OS menus keep
+their native geometry. Native fixed menubar title padding is unchanged; menu
+labels, shortcut columns, checks and submenus retain FLTK behavior.
+
+Canonical tabs explicitly use a neutral active surface, separating it from the
+text/list selection accent. The light blue selection is #0067b8 and dark selection
+#264f78. Native fl_contrast foreground results are tested at 4.5:1 or better; light
+themes yield white-on-blue rather than black-on-blue. Classic is CSS plus the
+base FLTK scheme, not a bypass of styling.

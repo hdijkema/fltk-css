@@ -31,3 +31,12 @@ global menu selector through Fl::menu_linespacing, so inspecting/styling a child
 menu does not change all menus. Theme switching resets the metric explicitly.
 The public style value has grown: rebuild dependent binaries for 0.2.0; this is
 source-compatible but not an ABI-compatible substitution for 0.1.x.
+
+## Native popup insets (0.3.0)
+
+The style contract adds menu_horizontal_padding (0..24 extra logical pixels).
+apply_palette copies the global menu style and registers a dedicated native popup
+box with real insets. apply_menu_defaults styles late Fl_Menu_ instances from this
+owned snapshot without borrowing a stylesheet. Ordinary apply and CSS compound
+controls reuse it; non-default caller-owned menu boxes are preserved. Rebuild
+consumers of the extended public style and new exported entry point.

@@ -1,5 +1,5 @@
 /* VS Code Dark Modern inspired desktop palette. See docs/THEMES.md. */
-* { color: #cccccc; background: #1f1f1f; selection-color: #0078d4; border-color: #454545; font-family: "Segoe UI", sans-serif; font-size: 14px; }
+* { color: #cccccc; background: #1f1f1f; selection-color: #264f78; border-color: #454545; font-family: "Segoe UI", sans-serif; font-size: 14px; }
 window, group, widget, label { background: #1f1f1f; color: #cccccc; }
 panel, tabs { background: #181818; color: #cccccc; }
 button { background: #313131; color: #cccccc; border: 1px solid #525252; border-radius: 3px; }
@@ -9,7 +9,7 @@ button:disabled { color: #858585; border-color: #3c3c3c; }
 input { background: #313131; color: #cccccc; border: 1px solid #808080; border-radius: 2px; }
 input:focus { border-color: #2488db; }
 input:disabled { background: #252525; color: #858585; border-color: #454545; }
-menu { menu-line-spacing: 10px; background: #252526; color: #cccccc; border: 1px solid #808080; }
+menu { menu-line-spacing: 10px; menu-horizontal-padding: 8px; background: #252526; color: #cccccc; border: 1px solid #808080; }
 tree, browser { background: #181818; color: #cccccc; }
 editor, display, table, cell { background: #1f1f1f; color: #cccccc; }
 editor, display { font-family: monospace; }
@@ -21,3 +21,6 @@ label.warning { color: #e2c08d; }
 button.primary { background: #0078d4; color: #ffffff; border: 1px solid #0078d4; }
 button.primary:hover { background: #026ec1; }
 button.primary:disabled { background: #313131; color: #a7a7a7; border-color: #606060; }
+
+/* A tab surface is not the text/list selection accent. */
+tabs { selection-color: #1f1f1f; }

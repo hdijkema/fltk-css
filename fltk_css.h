@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 class Fl_Widget;
+class Fl_Menu_;
 
 struct FLTK_Css_Node
 {
@@ -35,6 +36,7 @@ struct FLTK_Css_Style
     int border_radius = 0;
     // FLTK extension: extra pixels per menu row, applied process-wide by apply_palette.
     int menu_line_spacing = 4;
+    int menu_horizontal_padding = 0;
 };
 
 // A failed load keeps the previous stylesheet. Use on the FLTK UI thread.
@@ -63,6 +65,10 @@ public:
     // menus/dialogs created later; the last active palette wins. Call on the GUI thread.
     FLTK_CSS_EXPORT void apply_palette(const char* window_type = "window",
                                        const char* field_type = "input") const;
+    // Apply the active palette's native popup metrics/font/colors to a late menu.
+    // GUI thread; no stylesheet/widget ownership retained, no label/callback changes.
+    // Explicit custom menu boxes are preserved; default boxes get measured insets.
+    FLTK_CSS_EXPORT static void apply_menu_defaults(Fl_Menu_&);
 
     // goal: Opt the application into flat native button/field/menu/tab borders.
     // pre: GUI thread, preferably before constructing/showing application windows.

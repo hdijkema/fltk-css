@@ -156,7 +156,7 @@ and properties produce an error. Geometry and resizing remain in FLTK.
 Controls have a fixed native content inset of 10px horizontally and 7px
 vertically; labels have no inset. Use modest borders for text controls.
 Rounded backgrounds do not clip child widgets. The library reserves the
-`FL_FREE_BOXTYPE` and `FL_FREE_BOXTYPE + 1` boxtype slots.
+`FL_FREE_BOXTYPE`, `FL_FREE_BOXTYPE + 1` and `FL_FREE_BOXTYPE + 2` boxtype slots.
 Use the supplied wrappers to get custom borders and live states; ordinary
 widgets are included in selector ancestry but retain their native painting.
 
@@ -246,3 +246,7 @@ and native editing/menu behavior. See [standard themes](docs/THEMES.md).
 Standard themes provide roomier native menu rows through
 `menu { menu-line-spacing: 10px; }`, activated by `apply_palette()`.
 See [theme metrics](docs/THEMES.md). Rebuild dependent binaries for 0.2.0.
+
+Native menu owners can use apply_menu_defaults for measured popup gutters.
+Standard themes also separate active tab surfaces from readable list-selection
+colors; see docs/THEMES.md. The library now reserves three boxtype slots.

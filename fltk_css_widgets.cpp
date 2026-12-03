@@ -17,6 +17,21 @@
 
 namespace {
 thread_local const FLTK_Css_Style* painting = nullptr;
+FLTK_Css_Style active_menu;
+constexpr Fl_Boxtype menu_box = static_cast<Fl_Boxtype>(FL_FREE_BOXTYPE + 2);
+
+// FLTK measures popup width and hit testing from this box's real content insets.
+// Keep late keyboard/context popups independent of a borrowed parent paint scope.
+void paint_menu(int x, int y, int w, int h, Fl_Color)
+{
+    if(w<=0 || h<=0) return;
+    fl_color(active_menu.background);
+    fl_rectf(x,y,w,h);
+    fl_color(active_menu.border_color);
+    const int border=std::min({active_menu.border_width,w/2,h/2});
+    for(int edge=0; edge<border; ++edge)
+        fl_rect(x+edge,y+edge,w-2*edge,h-2*edge);
+}
 
 void paint_box(int x, int y, int w, int h, Fl_Color fallback)
 {
@@ -127,8 +142,7 @@ void apply(Fl_Widget& widget, const FLTK_Css_Style& style)
     // Editing, menu callbacks and FLTK's internal placement remain unchanged.
     if (auto* choice = dynamic_cast<Fl_Input_Choice*>(&widget)) {
         choice->menubutton()->box(FL_FLAT_BOX);
-        if (choice->menubutton()->menu_box()==FL_NO_BOX)
-            choice->menubutton()->menu_box(FL_UP_BOX);
+        FLTK_Css::apply_menu_defaults(*choice->menubutton());
     }
     if (auto* input = dynamic_cast<Fl_Input_*>(&widget)) {
         input->textfont(face);
@@ -145,6 +159,9 @@ void apply(Fl_Widget& widget, const FLTK_Css_Style& style)
         view->linenumber_fgcolor(fl_color_average(style.color, style.background, 0.6f));
     }
     if (auto* menu = dynamic_cast<Fl_Menu_*>(&widget)) {
+        FLTK_Css::apply_menu_defaults(*menu);
+        menu->color(style.background);
+        menu->selection_color(style.selection_color);
         menu->textfont(face);
         menu->textsize(style.font_size);
         menu->textcolor(style.color);
@@ -249,6 +266,10 @@ void FLTK_Css::apply_palette(const char* window_type, const char* field_type) co
     const auto field = style(node);
     node.type = "menu";
     const auto menu = style(node);
+    active_menu = menu;
+    const auto inset = static_cast<uchar>(2 + menu.menu_horizontal_padding);
+    // FLTK also uses the horizontal inset for its outer top/bottom menu margin.
+    Fl::set_boxtype(menu_box,paint_menu,inset,inset,static_cast<uchar>(2*inset),static_cast<uchar>(2*inset));
     Fl::menu_linespacing(menu.menu_line_spacing);
     unsigned char r, g, b;
     Fl::get_color(window.background, r, g, b);
@@ -261,4 +282,17 @@ void FLTK_Css::apply_palette(const char* window_type, const char* field_type) co
     Fl::set_color(FL_SELECTION_COLOR, r, g, b);
     Fl_Tooltip::color(window.background);
     Fl_Tooltip::textcolor(window.color);
+}
+
+// Plain menus created after palette activation share its real native insets.
+void FLTK_Css::apply_menu_defaults(Fl_Menu_& menu)
+{
+    const auto box = menu.menu_box();
+    if (box==FL_NO_BOX || box==FL_UP_BOX || box==menu_box || box==fltk_css_detail::box_type(false))
+        menu.menu_box(active_menu.menu_horizontal_padding ? menu_box : FL_UP_BOX);
+    menu.color(active_menu.background);
+    menu.selection_color(active_menu.selection_color);
+    menu.textfont(font(active_menu));
+    menu.textsize(active_menu.font_size);
+    menu.textcolor(active_menu.color);
 }
