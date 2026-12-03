@@ -8,6 +8,8 @@
 #include <FL/Fl_Tree.H>
 #include <FL/Fl_Tabs.H>
 #include <FL/Fl_Hold_Browser.H>
+#include <FL/Fl_Image_Surface.H>
+#include <memory>
 #include <iostream>
 #include <stdexcept>
 
@@ -25,7 +27,8 @@ void cancel_menu(void* context) {
 }
 struct MenuProbe {
     int width=0, height=0, row_height=0, inset=0;
-    bool click=false;
+    bool click=false, hovered=false, filled=false;
+    Fl_Color fill=FL_SELECTION_COLOR;
 };
 // Measure/click only the fixture's grabbed popup, including its right-side hit area.
 void probe_menu(void* context)
@@ -38,6 +41,24 @@ void probe_menu(void* context)
         Fl::e_x=popup->w()-probe.inset-2;
         Fl::e_y=probe.inset+1+probe.row_height/2;
         Fl::e_x_root=popup->x_root()+Fl::e_x; Fl::e_y_root=popup->y_root()+Fl::e_y;
+        if(!probe.hovered) {
+            popup->handle(FL_MOVE);
+            probe.hovered=true;
+            Fl::add_timeout(.02,probe_menu,context);
+            return;
+        }
+        Fl_Image_Surface surface(popup->w(),popup->h());
+        Fl_Surface_Device::push_current(&surface);
+        surface.draw(popup);
+        std::unique_ptr<Fl_RGB_Image> pixels(surface.image());
+        Fl_Surface_Device::pop_current();
+        unsigned char r,g,b; Fl::get_color(probe.fill,r,g,b);
+        probe.filled=true;
+        for(int x : {probe.inset+2,popup->w()-probe.inset-3}) {
+            const auto* pixel=reinterpret_cast<const unsigned char*>(pixels->data()[0])+
+                (Fl::e_y*pixels->w()+x)*pixels->d();
+            probe.filled=probe.filled && pixel[0]==r && pixel[1]==g && pixel[2]==b;
+        }
         Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; Fl::e_is_click=1;
         popup->handle(FL_PUSH);
         Fl::e_state=0; Fl::e_is_click=0;
@@ -151,16 +172,21 @@ int main()
             Fl::e_keysym=FL_Button+FL_LEFT_MOUSE; Fl::e_state=FL_BUTTON1; Fl::e_is_click=1;
             Fl::handle(FL_PUSH,&sample); Fl::remove_timeout(cancel_menu,&dismissed); Fl::e_state=0;
             check(dismissed && std::string(combo.value())=="Alpha" && !combo.css_node().pressed,"Compound native popup cancels without value/pressed-state damage");
+            FLTK_Css compact;
+            check(compact.parse(std::string(FLTK_Css::theme_source(theme))+"menu { menu-horizontal-padding: 0px; }"),"Compact menu theme parses");
+            compact.apply_palette(); FLTK_Css::apply_menu_defaults(popup);
             popup.menu_box(FL_BORDER_BOX);
             MenuProbe baseline;
             Fl::add_timeout(.01,probe_menu,&baseline);
             check(!popup.popup(),"Baseline native popup cancels");
             Fl::remove_timeout(probe_menu,&baseline);
+            standard.apply_palette();
             popup.menu_box(FL_NO_BOX); FLTK_Css::apply_menu_defaults(popup);
             int measured_height=0; popup.menu()[0].measure(&measured_height,&popup);
             MenuProbe padded;
             padded.inset=Fl::box_dx(popup.menu_box());
             padded.row_height=measured_height+Fl::menu_linespacing(); padded.click=true;
+            padded.fill=popup.selection_color();
             Fl::add_timeout(.01,probe_menu,&padded);
             bool click_timeout=false;
             Fl::add_timeout(.25,cancel_menu,&click_timeout);
@@ -168,10 +194,31 @@ int main()
             Fl::remove_timeout(probe_menu,&padded);
             Fl::remove_timeout(cancel_menu,&click_timeout);
             check(chosen==popup.menu(),"Right-side mouse hit still selects the first native menu row");
-            check(padded.inset==10 && padded.width-baseline.width==2*(padded.inset-Fl::box_dx(FL_BORDER_BOX)),
-                  "Native menu measurement includes both extra horizontal margins");
-            check(padded.height-baseline.height==padded.width-baseline.width,"Native popup outer insets stay synchronized on all edges");
+            check(padded.inset==2 && padded.width-baseline.width==18,
+                  "Native row measurement includes internal padding with a narrow outer frame");
+            check(padded.height-baseline.height==2,"Horizontal padding does not enlarge top/bottom gutters");
+            check(padded.filled,"Hovered row includes both internal horizontal padding areas");
             check(std::string(popup.menu()[0].label())=="First" && popup.menu()[1].value(),"Padding keeps labels, shortcuts and check state intact");
+            static const Fl_Menu_Item readonly[] = {
+                {"Immutable first",FL_CTRL+'i',nullptr,nullptr,0},
+                {"Immutable checked",0,nullptr,nullptr,FL_MENU_TOGGLE|FL_MENU_VALUE},
+                {nullptr}
+            };
+            Fl_Menu_Button borrowed(0,0,0,0);
+            borrowed.menu(readonly); borrowed.value(1);
+            FLTK_Css::apply_menu_defaults(borrowed);
+            check(borrowed.menu()!=readonly && readonly[0].labeltype()==FL_NORMAL_LABEL,
+                  "Styling copies a readonly menu without mutating caller storage");
+            check(borrowed.mvalue()==borrowed.menu()+1 && borrowed.menu()[1].value() &&
+                  borrowed.menu()[0].shortcut()==(FL_CTRL+'i') &&
+                  std::string(borrowed.menu()[0].label())=="Immutable first",
+                  "Copy-on-write keeps current selection, labels, shortcuts and flags");
+            const auto* stable=borrowed.menu();
+            FLTK_Css::apply_menu_defaults(borrowed);
+            check(borrowed.menu()==stable,"Repeated styling does not copy an already styled menu");
+            compact.apply_palette(); FLTK_Css::apply_menu_defaults(borrowed);
+            check(borrowed.menu()[0].labeltype()==FL_NORMAL_LABEL && borrowed.value()==1,
+                  "Zero padding restores native label measurement and keeps selection");
             sample.hide();
         }
         std::cout << "Native CSS contracts passed\n";

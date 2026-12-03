@@ -66,8 +66,9 @@ public:
     FLTK_CSS_EXPORT void apply_palette(const char* window_type = "window",
                                        const char* field_type = "input") const;
     // Apply the active palette's native popup metrics/font/colors to a late menu.
-    // GUI thread; no stylesheet/widget ownership retained, no label/callback changes.
-    // Explicit custom menu boxes are preserved; default boxes get measured insets.
+    // GUI thread, after adding items; no stylesheet/widget ownership retained.
+    // Label text/callbacks/current selection are retained; copy-on-write may move
+    // the item array. Custom labels/boxes remain caller-owned; normal labels get padding.
     FLTK_CSS_EXPORT static void apply_menu_defaults(Fl_Menu_&);
 
     // goal: Opt the application into flat native button/field/menu/tab borders.

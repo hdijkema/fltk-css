@@ -19,6 +19,52 @@ namespace {
 thread_local const FLTK_Css_Style* painting = nullptr;
 FLTK_Css_Style active_menu;
 constexpr Fl_Boxtype menu_box = static_cast<Fl_Boxtype>(FL_FREE_BOXTYPE + 2);
+constexpr Fl_Labeltype menu_label = FL_FREE_LABELTYPE;
+
+// FLTK measures this same label when calculating rows, menubar hits and submenus.
+// Keep padding inside each item's highlight without inserting spaces into its text.
+void measure_menu_label(const Fl_Label* label, int& w, int& h)
+{
+    Fl_Label native=*label;
+    native.type=FL_NORMAL_LABEL;
+    native.measure(w,h);
+    w+=2*active_menu.menu_horizontal_padding;
+}
+void draw_menu_label(const Fl_Label* label, int x, int y, int w, int h, Fl_Align align)
+{
+    Fl_Label native=*label;
+    native.type=FL_NORMAL_LABEL;
+    const int padding=active_menu.menu_horizontal_padding;
+    native.draw(x+padding,y,std::max(0,w-2*padding),h,align);
+}
+
+// Native replace() supplies copy-on-write for caller-owned const arrays. Its
+// borrowed-string mode must keep the original label pointer, while add()-owned
+// menus duplicate the identical text. Preserve the selected index across a copy.
+void pad_menu_items(Fl_Menu_& menu)
+{
+    const auto type=active_menu.menu_horizontal_padding ? menu_label : FL_NORMAL_LABEL;
+    const int count=menu.size();
+    const auto* current=menu.mvalue();
+    int first=-1, selected=-1;
+    for(int i=0;i<count;++i) {
+        const auto& item=menu.menu()[i];
+        if(&item==current) selected=i;
+        if(first<0 && item.text && (item.labeltype()==FL_NORMAL_LABEL || item.labeltype()==menu_label) && item.labeltype()!=type)
+            first=i;
+    }
+    if(first<0) return;
+    const char* original=menu.menu()[first].text;
+    const std::string label=original;
+    menu.replace(first,label.c_str());
+    if(menu.menu()[first].text==label.c_str()) menu.replace(first,original);
+    auto* items=const_cast<Fl_Menu_Item*>(menu.menu());
+    for(int i=0;i<count;++i)
+        if(items[i].text && (items[i].labeltype()==FL_NORMAL_LABEL || items[i].labeltype()==menu_label))
+            items[i].labeltype(type);
+    if(selected>=0) menu.value(selected);
+    else menu.value(current);
+}
 
 // FLTK measures popup width and hit testing from this box's real content insets.
 // Keep late keyboard/context popups independent of a borrowed parent paint scope.
@@ -267,9 +313,8 @@ void FLTK_Css::apply_palette(const char* window_type, const char* field_type) co
     node.type = "menu";
     const auto menu = style(node);
     active_menu = menu;
-    const auto inset = static_cast<uchar>(2 + menu.menu_horizontal_padding);
-    // FLTK also uses the horizontal inset for its outer top/bottom menu margin.
-    Fl::set_boxtype(menu_box,paint_menu,inset,inset,static_cast<uchar>(2*inset),static_cast<uchar>(2*inset));
+    Fl::set_boxtype(menu_box,paint_menu,2,2,4,4);
+    Fl::set_labeltype(menu_label,draw_menu_label,measure_menu_label);
     Fl::menu_linespacing(menu.menu_line_spacing);
     unsigned char r, g, b;
     Fl::get_color(window.background, r, g, b);
@@ -284,7 +329,8 @@ void FLTK_Css::apply_palette(const char* window_type, const char* field_type) co
     Fl_Tooltip::textcolor(window.color);
 }
 
-// Plain menus created after palette activation share its real native insets.
+// Apply after population: plain menu items share measured inner padding, while
+// the popup frame stays thin and native highlights include the added space.
 void FLTK_Css::apply_menu_defaults(Fl_Menu_& menu)
 {
     const auto box = menu.menu_box();
@@ -295,4 +341,5 @@ void FLTK_Css::apply_menu_defaults(Fl_Menu_& menu)
     menu.textfont(font(active_menu));
     menu.textsize(active_menu.font_size);
     menu.textcolor(active_menu.color);
+    pad_menu_items(menu);
 }

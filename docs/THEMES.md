@@ -50,19 +50,13 @@ for native dropdown/context menus, including menus created later. Override the
 global menu rule in user CSS (0..32px); missing/initial uses four. This is a FLTK
 extension, not general CSS layout padding. The setting is process-wide.
 
-Menubar title padding remains fixed at 16px total. Starting with 0.3.0, popup
-gutters use measured native box insets; text/check/arrow/shortcut layout still
-belongs to FLTK. No fake label spaces change drawing independently of hit testing.
-Version 0.2.0 grows the public style value; rebuild dependent binaries.
-
-## Popup gutters and native selection colors
-
-In 0.3.0 standard menus add eight logical pixels per horizontal edge through
-menu-horizontal-padding. This uses a dedicated measured native box; its outer
-top/bottom gutter grows too, while the ten-pixel extra row metric is independent.
-Late owner-based context menus call apply_menu_defaults. Ownerless/OS menus keep
-their native geometry. Native fixed menubar title padding is unchanged; menu
-labels, shortcut columns, checks and submenus retain FLTK behavior.
+Since 0.3.1, menu-horizontal-padding (0..24px, default zero, standard themes eight)
+adds space inside each native menu row. The hover highlight includes both edges;
+the outer popup frame stays narrow. Menubar titles share padded measurement in
+addition to FLTK's fixed native title allowance. menu-line-spacing controls row
+height independently. Context menu owners call apply_menu_defaults after adding
+items. Checks, shortcuts, submenus and keyboard navigation remain native. Custom
+label types, external submenu-pointer tables and ownerless/OS menus are unchanged.
 
 Canonical tabs explicitly use a neutral active surface, separating it from the
 text/list selection accent. The light blue selection is #0067b8 and dark selection

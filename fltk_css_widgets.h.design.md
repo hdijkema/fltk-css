@@ -32,4 +32,4 @@ Mouse popup paint scopes resolve the menu role separately from input focus.
 
 Compound menu paths now call apply_menu_defaults rather than forcing a zero-inset
 CSS box. Both child-direct keyboard and parent mouse paths therefore retain the
-same measured popup margin; a native custom menu box remains caller-owned.
+same measured internal row padding; a native custom menu box remains caller-owned.

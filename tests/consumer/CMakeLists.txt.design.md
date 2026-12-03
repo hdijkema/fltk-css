@@ -22,3 +22,5 @@ The installed consumer now requires 0.2.0 and verifies menu metrics from the
 installed embedded theme/header/library combination.
 
 The installed smoke now requires 0.3.0 for the exported late-menu helper.
+
+The installed smoke requires 0.3.1 for internal menu-row padding.

@@ -29,3 +29,9 @@ uses a direct event on its own grabbed window to select a row from the right-sid
 hit region. Labels/check state remain intact. A bounded Escape watchdog prevents
 failed synthetic clicks from hanging the suite. This bypasses global mouse
 routing after a canceled synthetic owner press; it does not send desktop input.
+
+Native popup tests compare dimensions with zero-padding and padded palettes,
+hover a row before capturing its pixels, and require selection fill at both
+internal padding edges in all four themes. Right-edge clicks must select the
+correct item. Readonly caller arrays exercise copy-on-write, retained selection,
+labels, shortcut/check flags, idempotent application and zero-padding restoration.

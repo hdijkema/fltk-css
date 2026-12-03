@@ -7,8 +7,9 @@ measure field/text contrast. Application-specific SQL/icons/document colors belo
 in application overlays. See ../docs/THEMES.md for roles, references and usage.
 
 Menus specify 10px of additional native line spacing. apply_palette activates
-this global metric without changing fonts or horizontal FLTK geometry.
+this global metric independently of horizontal row padding.
 
-Native popup owners add eight pixels per horizontal edge through measured box
-insets; native tabs explicitly use a neutral active surface. Selection text
+Native popup owners add eight pixels inside each row edge through measured
+normal-label padding (0.3.1); the hover includes that space and the outer frame
+stays narrow. Native tabs explicitly use a neutral active surface. Selection text
 contrast is checked through FLTK's actual foreground chooser.

@@ -117,10 +117,12 @@ wins across windows. Rebuild consumers of the enlarged 0.2.0 style value.
 ## Popup geometry and CSS scope
 
 The active palette owns a copy of the global menu role. Its dedicated native
-boxtype communicates extra real insets to FLTK measurement, drawing and hit
-testing; native menu checks/shortcuts/submenus remain untouched. Late menu owners
-opt in through apply_menu_defaults. This introduces no menu/widget registry or
-FLTK source patch. The three reserved boxtypes are documented in API.md.
+boxtype keeps a narrow frame. A registered native label type measures horizontal
+padding inside the row highlight and draws the original text at that inset.
+Late menu owners opt in through apply_menu_defaults after adding items; native
+copy-on-write preserves readonly arrays and selection. This introduces no menu/widget registry or
+FLTK source patch. The three reserved boxtypes, first free label type and item-pointer lifetime
+are documented in API.md.
 
 CSS is not currently an enable/disable switch. Native properties/palette and the
 optional flat scheme are mutations, while CSS wrappers paint through their

@@ -42,18 +42,26 @@ insets, shortcut/check/submenu placement and native hit testing are unchanged.
 
 ## Popup geometry and selection semantics
 
-Palette activation copies an owned active_menu style and registers the third
-reserved boxtype, FL_FREE_BOXTYPE+2. Its native inset is 2+menu_horizontal_padding;
-FLTK uses it for width, outer height, row hit testing, checks, arrows and shortcut
-placement. It also grows the outer top/bottom gutter because FLTK shares this
-metric across axes. The painter uses the active menu fill/border without a
-borrowed widget/stylesheet pointer. Rows keep native selection and keyboard code.
 
-apply_menu_defaults applies that box and active menu font/colors to late Fl_Menu_
-instances, preserving non-default explicit boxes. Ordinary native application and
-CSS compound keyboard/mouse paths share it. Ownerless Fl_Menu_Item popups and OS
-menus cannot use this owner-specific geometry through this adapter. Standard
-boxtype geometry elsewhere is unchanged.
+## Internal menu row padding, 0.3.1
+
+Horizontal padding now belongs to each normal menu label, not the outer popup
+frame. FL_FREE_LABELTYPE measures two padding edges and draws the unchanged
+native label inside them. FLTK's own row highlight and hit box therefore include
+the space. The dedicated popup frame uses two-pixel insets on all sides; vertical
+row spacing remains separate. Menubar titles also use the padded measurement.
+Checks, shortcuts, submenu arrows, activation and keyboard navigation stay native.
+
+Call apply_menu_defaults after populating a late menu. Native replace() supplies
+copy-on-write for readonly caller arrays; a saved label string protects owned
+text during replacement, and borrowed-text arrays keep their original pointers.
+The current selection is restored by index. The first styling may move the item
+array; do not cache item pointers before it. Reapplying does not recopy an already
+styled menu. Zero padding restores normal label measurement. Custom label types,
+external submenu-pointer tables and ownerless/OS popup menus are not rewritten.
+Palette registration reserves FL_FREE_LABELTYPE alongside the three CSS boxtypes;
+its callbacks use the owned active palette and retain no sheet/widget pointer.
+GUI-thread only, last active palette wins.
 
 Native tabs use selection_color as a surface, not list-selection fill. Canonical
 themes now declare a neutral tabs selection-color explicitly, preserving custom

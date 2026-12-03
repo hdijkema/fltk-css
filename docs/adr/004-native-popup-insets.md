@@ -22,3 +22,10 @@ rules assign neutral tab surfaces and blues which make FLTK's contrast chooser
 produce readable tree/list text. Tests measure the actual foreground contrast,
 real popup geometry, right-side row hits and installed SDK linkage. Matching
 headers/library must be rebuilt for 0.3.0. No true CSS-off switch is implemented.
+
+## Superseded geometry in 0.3.1
+
+The original outer inset did not include padding in hover highlights. Retain the
+shared menu helper and narrow native frame, but use a native label callback to
+measure/draw padding inside rows. See [API](../API.md) for copy-on-write and label
+slot contracts. Native source and installed-consumer tests qualify the correction.
