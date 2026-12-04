@@ -33,3 +33,7 @@ Mouse popup paint scopes resolve the menu role separately from input focus.
 Compound menu paths now call apply_menu_defaults rather than forcing a zero-inset
 CSS box. Both child-direct keyboard and parent mouse paths therefore retain the
 same measured internal row padding; a native custom menu box remains caller-owned.
+
+## Native option feedback (0.3.4)
+
+css_node maps both FL_TOGGLE_BUTTON and FL_RADIO_BUTTON nonzero values to :checked. Normal momentary buttons remain unlatched. Native event/radio exclusivity stays with FLTK; styling does not change callbacks or values.

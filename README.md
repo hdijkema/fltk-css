@@ -259,3 +259,9 @@ grant and [licensing scope](docs/LICENSING.md) for third-party boundaries.
 
 fltk-css is based in part on the work of the
 [FLTK project](https://www.fltk.org/).
+
+## Persistent option feedback (0.3.4)
+
+CSS wrappers map native radio and toggle values to `:checked`. All four standard
+themes expose a visible persistent selection without application rules. Normal
+momentary buttons remain unlatched; FLTK retains event/exclusive-group semantics.

@@ -136,6 +136,17 @@ int main(int argc, char** argv)
     };
     for(const char* theme : {"light","dark","classic","office"}) {
         check(css.parse(FLTK_Css::theme_source(theme)),"Standard theme parses");
+        nested->type(FL_RADIO_BUTTON); nested->value(0);
+        const auto unselected=nested->css_style().background;
+        nested->value(1);
+        check(nested->css_node().checked && nested->css_style().background!=unselected,"Selected native radio option has visible theme feedback");
+        nested->value(0);
+        check(!nested->css_node().checked && nested->css_style().background==unselected,"Unselected radio restores normal theme feedback");
+        nested->type(FL_TOGGLE_BUTTON); nested->value(1);
+        check(nested->css_node().checked && nested->css_style().background!=unselected,"Toggle options use the same persistent checked feedback");
+        nested->type(FL_NORMAL_BUTTON);
+        check(!nested->css_node().checked,"Ordinary momentary buttons do not acquire a persistent checked state");
+        nested->value(0);
         FLTK_Css_Node ribbon; ribbon.type="button"; ribbon.classes={"ribbon"};
         const auto ribbon_style=css.style(ribbon);
         check(ribbon_style.background==css.style(root).background && ribbon_style.font_size==13,"Shared ribbon chrome follows the standard theme");

@@ -15,3 +15,7 @@ standard themes. Light/Office/classic require white text on blue.
 Each embedded palette also resolves the shared ribbon role to its neutral window
 surface, exposes hover/checked feedback and compact property descendants. This
 checks the reusable role contract without a Typelior stylesheet dependency.
+
+## Native option feedback (0.3.4)
+
+Actual CSS-wrapped native radio/toggle values receive visible checked feedback in all four embedded themes, and return to normal when cleared. Normal button values never imply persistent selection. No display or application data is needed.

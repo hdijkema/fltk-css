@@ -82,7 +82,7 @@ public:
         node.pressed = pressed_;
         node.disabled = !this->active_r();
         if (auto* button = dynamic_cast<const Fl_Button*>(this))
-            node.checked = button->type() == FL_TOGGLE_BUTTON && button->value();
+            node.checked = (button->type() == FL_TOGGLE_BUTTON || button->type() == FL_RADIO_BUTTON) && button->value();
         return node;
     }
 

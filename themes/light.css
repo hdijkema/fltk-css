@@ -26,7 +26,7 @@ tabs { selection-color: #f3f3f3; }
 /* Shared ribbon and compact native property-dialog roles. */
 button.ribbon { background: #f3f3f3; border: 1px solid #f3f3f3; border-radius: 2px; font-size: 13px; }
 button.ribbon:hover { background: #e8f1fb; border: 1px solid #8bb9df; }
-button.ribbon:checked { background: #d7e8f7; border: 1px solid #8bb9df; }
+button:checked, button.ribbon:checked { background: #d7e8f7; border: 1px solid #8bb9df; }
 button.ribbon:active { background: #c4d9ef; border: 1px solid #7d9cbe; }
 button.bold { font-weight: bold; }
 button.italic { font-style: italic; }

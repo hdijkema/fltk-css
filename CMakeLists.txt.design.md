@@ -45,3 +45,7 @@ Version 0.3.2 corrects the native menubar join without public API/ABI changes.
 
 Version 0.3.3 extends shared standard CSS with ribbon/property roles. The same
 canonical files feed compiled and installed themes; no API/ABI change is made.
+
+## Native option feedback (0.3.4)
+
+Version 0.3.4 extends persistent checked styling to native radio options; no ABI, dependencies or parser grammar changes.

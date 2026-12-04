@@ -23,3 +23,7 @@ installed themes; applications must not copy them into local overlays. Generic
 menus, boundaries and selection keep their existing theme contracts. CSS node
 classes must be supplied by the consuming widget/host; CSS adds no FLTK layout
 or input behavior. Typelior consumes the theme directly without local CSS.
+
+## Native option feedback (0.3.4)
+
+Shared button:checked styling now includes native radio/toggle options outside ribbons, retaining the existing ribbon-specific selector and colors. This exposes persistent selection in native property dialogs without application CSS.
