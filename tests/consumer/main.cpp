@@ -10,6 +10,8 @@
 int main() {
     FLTK_Css standard;
     if(!standard.parse(FLTK_Css::theme_source("office"))) return 10;
+    FLTK_Css_Node ribbon; ribbon.type="button"; ribbon.classes={"ribbon"};
+    if(standard.style(ribbon).font_size!=13) return 13;
     standard.apply_palette();
     if(Fl::menu_linespacing()!=10) return 11;
     Fl_Menu_Button menu(0,0,180,28);

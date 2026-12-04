@@ -358,3 +358,11 @@ GUI-thread only, last active palette wins.
 Since 0.3.2, apply_menu_defaults also replaces a native Fl_Menu_Bar default
 FL_UP_BOX with FL_FLAT_BOX to remove raised-box spacing above its pulldown.
 Custom explicit bar boxes are preserved; the popup keeps its own framed menu_box.
+
+## Shared ribbon/property theme roles, 0.3.3
+
+Standard theme_source values now include button.ribbon normal/hover/checked/active
+chrome, button.bold/button.italic semantics and window.properties compact text.
+Consumers supply semantic classes; common styles belong here rather than copied
+application files. Theme strings remain library-owned and UI-thread application
+rules are unchanged. No public C++ structure or ABI changes in this patch.

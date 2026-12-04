@@ -42,3 +42,6 @@ Version 0.3.1 corrects internal row padding without changing public structures.
 Source native tests and an installed consumer verify the shared menu helper.
 
 Version 0.3.2 corrects the native menubar join without public API/ABI changes.
+
+Version 0.3.3 extends shared standard CSS with ribbon/property roles. The same
+canonical files feed compiled and installed themes; no API/ABI change is made.

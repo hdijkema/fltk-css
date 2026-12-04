@@ -24,3 +24,12 @@ button.primary:disabled { background: #313131; color: #a7a7a7; border-color: #60
 
 /* A tab surface is not the text/list selection accent. */
 tabs { selection-color: #1f1f1f; }
+
+/* Shared ribbon and compact native property-dialog roles. */
+button.ribbon { background: #1f1f1f; border: 1px solid #1f1f1f; border-radius: 2px; font-size: 13px; }
+button.ribbon:hover { background: #3b4552; border: 1px solid #63758d; }
+button.ribbon:checked { background: #3c5069; border: 1px solid #7391b2; }
+button.ribbon:active { background: #3c618b; border: 1px solid #92b6dc; }
+button.bold { font-weight: bold; }
+button.italic { font-style: italic; }
+window.properties, window.properties * { font-size: 13px; }

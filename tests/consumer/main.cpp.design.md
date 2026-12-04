@@ -26,3 +26,7 @@ and apply padded label measurement, using matching 0.3.1 headers/library.
 Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
 Only the attribution header changes; behavior and API contracts remain unchanged.
 See docs/LICENSING.md for third-party boundaries.
+
+## Shared standard roles (0.3.3)
+
+Resolve the ribbon semantic class from the installed embedded Office theme and assert its compact 13px text, alongside existing native menu/header/checkbox export checks.

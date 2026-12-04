@@ -11,3 +11,7 @@ and rejection of out-of-range values without replacing the prior stylesheet.
 Additional cases validate horizontal padding bounds/atomicity, neutral native
 active tab surfaces and the actual FLTK-selected tree foreground contrast for all
 standard themes. Light/Office/classic require white text on blue.
+
+Each embedded palette also resolves the shared ribbon role to its neutral window
+surface, exposes hover/checked feedback and compact property descendants. This
+checks the reusable role contract without a Typelior stylesheet dependency.

@@ -136,6 +136,16 @@ int main(int argc, char** argv)
     };
     for(const char* theme : {"light","dark","classic","office"}) {
         check(css.parse(FLTK_Css::theme_source(theme)),"Standard theme parses");
+        FLTK_Css_Node ribbon; ribbon.type="button"; ribbon.classes={"ribbon"};
+        const auto ribbon_style=css.style(ribbon);
+        check(ribbon_style.background==css.style(root).background && ribbon_style.font_size==13,"Shared ribbon chrome follows the standard theme");
+        ribbon.hovered=true;
+        check(css.style(ribbon).background!=ribbon_style.background,"Shared ribbon hover is visible");
+        ribbon.hovered=false; ribbon.checked=true;
+        check(css.style(ribbon).background!=ribbon_style.background,"Shared ribbon checked state is visible");
+        FLTK_Css_Node properties; properties.type="window"; properties.classes={"properties"};
+        FLTK_Css_Node property_input; property_input.type="input"; property_input.parent=&properties;
+        check(css.style(property_input).font_size==13,"Shared property roles keep compact native text");
         FLTK_Css_Node tabs; tabs.type="tabs";
         check(css.style(tabs).selection_color==css.style(root).background,"Native active tabs use the window surface instead of the text-selection accent");
         FLTK_Css_Node tree; tree.type="tree";

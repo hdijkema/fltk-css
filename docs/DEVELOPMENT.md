@@ -132,3 +132,22 @@ the original state before live switching. Selecting Classic still applies CSS.
 Native menubar owners use flat default bar geometry since 0.3.2. The independent
 popup frame and padded labels remain unchanged. Actual title/pulldown window
 edges and command activation are qualified in all four palettes.
+
+## Shared ribbon and property roles (0.3.3)
+
+All four standard palettes include button.ribbon (normal, hover, checked, active),
+button.bold/button.italic and window.properties compact text. Ribbon chrome belongs
+to the shared theme, not a document application's CSS copy. Hosts/components emit
+the semantic classes and use the standard stylesheet; CSS does not own ribbon
+layout, commands or authored document fonts. Typelior now consumes Office/dark
+directly. The library embeds canonical CSS and installs the same files, without
+runtime asset lookup or public C++ ABI changes. Native menu spacing/padding remains
+the common 10px/8px contract. Applications still own genuine domain-specific roles,
+for example SQL syntax, while common widgets/ribbons stay in this library.
+
+Windows 0.3.3 qualification: build/tristate-vs native/style/checkbox suite passes
+3/3; build/menu-consistency-install and build/consumer-menu-consistency pass the
+installed package/header/theme consumer (1/1). Typelior's source suite passes
+27/27 using the complete target. No public ABI changes or non-Windows qualification
+are claimed. The older Ninja build requires an MSVC developer environment;
+qualification here uses the Visual Studio generator.

@@ -26,3 +26,7 @@ The installed smoke now requires 0.3.0 for the exported late-menu helper.
 The installed smoke requires 0.3.1 for internal menu-row padding.
 
 The installed smoke requires 0.3.2, including flat native menubar defaults.
+
+## Shared standard roles (0.3.3)
+
+Require 0.3.3 so installed consumer proof includes shared ribbon/property theme roles, not an earlier library that lacks them.

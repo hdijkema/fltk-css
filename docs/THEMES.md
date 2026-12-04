@@ -63,3 +63,15 @@ text/list selection accent. The light blue selection is #0067b8 and dark selecti
 #264f78. Native fl_contrast foreground results are tested at 4.5:1 or better; light
 themes yield white-on-blue rather than black-on-blue. Classic is CSS plus the
 base FLTK scheme, not a bypass of styling.
+
+## Shared ribbon and property roles (0.3.3)
+
+All four standard palettes include button.ribbon (normal, hover, checked, active),
+button.bold/button.italic and window.properties compact text. Ribbon chrome belongs
+to the shared theme, not a document application's CSS copy. Hosts/components emit
+the semantic classes and use the standard stylesheet; CSS does not own ribbon
+layout, commands or authored document fonts. Typelior now consumes Office/dark
+directly. The library embeds canonical CSS and installs the same files, without
+runtime asset lookup or public C++ ABI changes. Native menu spacing/padding remains
+the common 10px/8px contract. Applications still own genuine domain-specific roles,
+for example SQL syntax, while common widgets/ribbons stay in this library.
